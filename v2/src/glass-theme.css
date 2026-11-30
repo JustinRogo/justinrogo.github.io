@@ -610,6 +610,10 @@ main {
   border-radius: 2px;
 }
 .branched-menu__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 6px;
   min-height: 44px;
 }
 .branched-menu__chevron {

@@ -85,7 +85,7 @@ test("Tools displays the native calendar, keeps the donation link and moves old 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.goto("/#/tools?panel=resources");
   await expect(page.getByRole("heading", { name: /A little more to explore/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Quick links", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "UConn resources", exact: true })).toBeVisible();
 
   await page.setViewportSize({ width: 801, height: 900 });
   await page.goto("/?intro=0#/home");

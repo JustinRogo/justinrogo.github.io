@@ -244,8 +244,8 @@ test("bad URLs get a page that works from any depth and isn't indexed", async ({
   await expect(page.locator('[data-view="projects"]')).toBeVisible();
 });
 
-test("the sidebar saves room on short screens and doesn't repeat the name on Home", async ({ page }) => {
-  const groups = page.locator(".sidebar-branches").getByRole("button", { name: "Projects", exact: true });
+test("the sidebar starts folded and doesn't repeat the name on Home", async ({ page }) => {
+  const groups = page.locator(".sidebar-branches").getByRole("button", { name: "Work projects", exact: true });
   const identity = page.locator(".sidebar-identity");
   const nav = page.locator(".primary-nav");
 
@@ -256,15 +256,10 @@ test("the sidebar saves room on short screens and doesn't repeat the name on Hom
   await groups.click();
   await expect(groups).toHaveAttribute("aria-expanded", "true");
 
-  // A view that highlights an item in the group still shows it.
-  await page.goto("about:blank");
-  await page.goto("/?intro=0#/projects?group=Work");
-  await expect(groups).toHaveAttribute("aria-expanded", "true");
-
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("about:blank");
   await page.goto("/?intro=0#/home");
-  await expect(groups).toHaveAttribute("aria-expanded", "true");
+  await expect(groups).toHaveAttribute("aria-expanded", "false");
   await expect(identity).toBeHidden();
   const onHome = await nav.boundingBox();
   await page.locator(".primary-nav").getByRole("link", { name: "About" }).click();

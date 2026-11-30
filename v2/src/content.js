@@ -49,8 +49,6 @@ export const resources = [
   ],
   ["Confluence", "https://uconn.atlassian.net/wiki/x/IgHzNwY"],
   ["UConn Phonebook", "https://directory.uconn.edu/"],
-  ["UCPEA", "https://ucpea.ct.aft.org/"],
-  ["Support the Law Library", donationUrl],
 ];
 export const experience = [
   [

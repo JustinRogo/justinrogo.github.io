@@ -201,7 +201,6 @@ function App() {
         <More
           weather={weather}
           onSettings={() => setSettings(true)}
-          route={route}
           effects={effects}
           projectPages={projects.data?.pages}
         />
@@ -246,7 +245,6 @@ function App() {
       <Sidebar
         sidebar={sidebar}
         active={active}
-        route={route}
         effects={effects}
         pages={projects.data?.pages}
         compact={compact}

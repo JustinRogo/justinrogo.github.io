@@ -7,30 +7,14 @@ import { useBotanical } from "../botanical/siteStyle.js";
 import { LinkBaseContext, resolveHref } from "../links.js";
 
 const EMPTY_PAGES = [];
-const SHORT_SCREEN = 900;
 const UCPEA_ROOT = "Pages/Work/UCPEA/";
 const contractLabels = [
   ["UCPEAContract.html", "Current Contract"],
   ["UCPEA_Contract_History.html", "Contract History"],
   ["UCPEA_Contract_Comparison.html", "Contract Comparison"],
 ];
-// Off the homepage, hash routes and project paths point back to it.
-function rebase(item, base) {
-  if (!base) return item;
-  return {
-    ...item,
-    ...(item.href && { href: resolveHref(item.href, base) }),
-    ...(item.children && { children: item.children.map((child) => rebase(child, base)) }),
-  };
-}
-function ucpeaLinks(pages) {
+function ucpeaLinks(pages, link) {
   const scoped = pages.filter((page) => page.path.startsWith(UCPEA_ROOT));
-  const link = (page, label = page.title) => ({
-    value: `page:${page.path}`,
-    label,
-    href: projectHref(page),
-    ...newTabLink,
-  });
   const dashboard = scoped.find(
     (page) => page.path === `${UCPEA_ROOT}index.html`,
   );
@@ -58,138 +42,65 @@ function ucpeaLinks(pages) {
     : [...contracts, ...extra];
 }
 
-export default function ExploreMenu({
-  route,
-  effects = true,
-  onSelect,
-  pages = EMPTY_PAGES,
-  collapseOnShortScreens = false,
-}) {
+export default function ExploreMenu({ effects = true, pages = EMPTY_PAGES }) {
   const botanical = useBotanical();
   const base = useContext(LinkBaseContext);
-  const items = useMemo(
-    () => [
+  const items = useMemo(() => {
+    const projectLink = (page, label = page.title) => ({
+      value: page.path,
+      label,
+      href: resolveHref(projectHref(page), base),
+      ...newTabLink,
+    });
+    const projectList = (entries, icon) => entries
+      .sort((a, b) => a.title.localeCompare(b.title))
+      .map((page) => ({ ...projectLink(page), icon: <Icon name={icon} size={16} /> }));
+    const projectUrls = new Set(pages.map(projectHref));
+    return [
       {
-        label: "Projects",
-        children: [
-          {
-            value: "work",
-            label: "Work & tools",
-            href: "#/projects?group=Work",
-            icon: <Icon name="code" size={16} />,
-          },
-          {
-            value: "library",
-            label: "Library projects",
-            href: "#/projects?group=Library",
-            icon: <Icon name="book" size={16} />,
-          },
-          {
-            value: "fun",
-            label: "For the fun of it",
-            href: "#/projects?group=For+Fun",
-            icon: <Icon name="projects" size={16} />,
-          },
-          {
-            value: "saved",
-            label: "Saved projects",
-            href: "#/projects?saved=1",
-            icon: <Icon name="bookmark" size={16} />,
-          },
-        ],
-      },
-      {
-        label: "Work",
+        label: "Work projects",
         rowHeight: 64,
-        children: pages
-          .filter(
-            (page) =>
-              groupOf(page) !== "For Fun" &&
-              !page.path.startsWith("Pages/Work/UCPEA/"),
-          )
-          .sort((a, b) => a.title.localeCompare(b.title))
-          .map((page) => ({
-            value: `page:${page.path}`,
-            label: page.title,
-            href: projectHref(page),
-            ...newTabLink,
-            icon: <Icon name="code" size={16} />,
-          })),
+        children: projectList(
+          pages.filter((page) => groupOf(page) !== "For Fun" && !page.path.startsWith(UCPEA_ROOT)),
+          "code",
+        ),
       },
       {
         label: "UCPEA",
         rowHeight: 64,
-        children: ucpeaLinks(pages),
-      },
-      {
-        label: "For Fun",
-        rowHeight: 64,
-        children: pages
-          .filter((page) => groupOf(page) === "For Fun")
-          .sort((a, b) => a.title.localeCompare(b.title))
-          .map((page) => ({
-            value: `page:${page.path}`,
-            label: page.title,
-            href: projectHref(page),
-            ...newTabLink,
-            icon: <Icon name="projects" size={16} />,
-          })),
-      },
-      {
-        label: "Useful shortcuts",
         children: [
+          ...ucpeaLinks(pages, projectLink),
           {
-            value: "catalog",
-            label: "Library search",
-            href: "#/tools?panel=catalog",
-            icon: <Icon name="search" size={16} />,
-          },
-          {
-            value: "booking",
-            label: "Book a meeting",
-            href: "#/tools?panel=booking",
-            icon: <Icon name="calendar" size={16} />,
-          },
-          {
-            value: "request",
-            label: "Start a request",
-            href: "#/tools?panel=request",
-            icon: <Icon name="mail" size={16} />,
+            value: "union-site",
+            label: "UCPEA website",
+            href: "https://ucpea.ct.aft.org/",
+            ...newTabLink,
+            icon: <Icon name="external" size={16} />,
           },
         ],
       },
       {
-        label: "Quick links",
-        children: resources.map(([label, href], index) => ({
-          value: `resource-${index}`,
+        label: "For fun",
+        rowHeight: 64,
+        children: projectList(pages.filter((page) => groupOf(page) === "For Fun"), "projects"),
+      },
+      {
+        label: "UConn resources",
+        children: resources.filter(([, url]) => !projectUrls.has(url)).map(([label, url]) => ({
+          value: url,
           label,
-          href,
+          href: url,
           ...newTabLink,
           icon: <Icon name="external" size={16} />,
         })),
       },
-    ].map((group) => rebase(group, base)),
-    [pages, base],
-  );
-  const selected =
-    route?.view === "tools"
-      ? route.params.get("panel") || "catalog"
-      : route?.params.get("saved")
-        ? "saved"
-        : { Work: "work", Library: "library", "For Fun": "fun" }[
-            route?.params.get("group")
-          ] || "";
-  // BranchedMenu reads this once, so later resizes never fold a group someone opened.
-  const startClosed =
-    collapseOnShortScreens &&
-    innerHeight < SHORT_SCREEN &&
-    !["work", "library", "fun", "saved"].includes(selected);
+    ];
+  }, [pages, base]);
   return (
     <BranchedMenu
       items={items}
-      defaultOpen={startClosed ? [] : [0]}
-      activeValue={selected}
-      onSelect={onSelect}
+      defaultOpen={[]}
+      activeValue=""
       color="var(--ink)"
       accentColor="var(--orange)"
       lineColor="var(--branch-line)"

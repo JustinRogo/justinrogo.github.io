@@ -104,7 +104,6 @@ function formatDate(date) {
 export default function More({
   onSettings,
   weather,
-  route,
   effects,
   projectPages,
 }) {
@@ -121,7 +120,7 @@ export default function More({
       <section className="mobile-branches glass-host">
         <GlassLayer />
         <h2>Explore</h2>
-        <ExploreMenu route={route} effects={effects} pages={projectPages} />
+        <ExploreMenu effects={effects} pages={projectPages} />
       </section>
       <div className="more-top">
         <section className="activity-note">

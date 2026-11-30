@@ -39,7 +39,6 @@ function WordmarkMark() {
 export function Sidebar({
   sidebar,
   active,
-  route,
   effects,
   pages,
   compact,
@@ -92,7 +91,7 @@ export function Sidebar({
           </AssembleReveal>
           <AssembleReveal id="branches">
             <div className="sidebar-branches">
-              <ExploreMenu collapseOnShortScreens route={route} effects={effects} pages={pages} />
+              <ExploreMenu effects={effects} pages={pages} />
             </div>
           </AssembleReveal>
         </div>

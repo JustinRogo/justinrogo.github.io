@@ -7,6 +7,9 @@ const manifest = JSON.parse(
   await readFile(new URL("../../data/pages.json", import.meta.url), "utf8"),
 );
 for (const page of manifest.pages) page.title = projectTitles[page.path] || page.title;
+const funProjects = manifest.pages.filter(
+  (page) => page.group === "For Fun" || page.path.startsWith("Pages/For Fun/"),
+);
 const root = new URL("../../", import.meta.url);
 const nav = (page) =>
   page.getByRole("navigation", { name: "Primary navigation", exact: true });
@@ -61,7 +64,7 @@ test("all manifest destinations survive, with filtering, direct title links and 
     .getByRole("group", { name: "Project categories" })
     .getByRole("button", { name: /^For Fun/ })
     .click();
-  await expect(page.locator(".project-card")).toHaveCount(8);
+  await expect(page.locator(".project-card")).toHaveCount(funProjects.length);
   await page.getByRole("searchbox", { name: "Search projects" }).fill("wave");
   await expect(page.locator(".project-card")).toHaveCount(1);
   await page
@@ -434,49 +437,22 @@ test("the requested React Bits render, react to pointers, and stop in Calm mode"
   );
 });
 
-test("branched shortcuts use normal links and collapsed groups leave keyboard order", async ({
-  page,
-}) => {
+test("the secondary menu has four distinct groups and one link per destination", async ({ page }) => {
   await page.goto("/v2/");
-  const shortcuts = page.getByRole("navigation", { name: "Explore shortcuts" });
-  const tools = shortcuts.getByRole("button", {
-    name: "Useful shortcuts",
-    exact: true,
-  });
-  await expect(tools).toHaveAttribute("aria-expanded", "false");
-  await expect(
-    shortcuts.getByRole("link", { name: "Book a meeting", exact: true }),
-  ).toHaveCount(0);
-  await tools.focus();
-  await page.keyboard.press("Enter");
-  await expect(tools).toHaveAttribute("aria-expanded", "true");
-  const booking = shortcuts.getByRole("link", {
-    name: "Book a meeting",
-    exact: true,
-  });
-  await expect(booking).toHaveAttribute("href", "#/tools?panel=booking");
-  await booking.click();
-  await expect(
-    page.getByRole("heading", { name: "Let’s find a time." }),
-  ).toBeVisible();
-  await page.goBack();
-  await expect(shortcuts).toBeVisible();
-  await shortcuts
-    .getByRole("button", { name: "Quick links", exact: true })
-    .click();
+  const menu = page.getByRole("navigation", { name: "Explore shortcuts" });
+  const headings = menu.getByRole("button");
+  await expect(headings).toHaveText(["Work projects", "UCPEA", "For fun", "UConn resources"]);
+  await expect(menu.getByRole("link")).toHaveCount(0);
+  for (const heading of await headings.all()) await heading.press("Enter");
+  const links = menu.getByRole("link");
+  const hrefs = await links.evaluateAll((nodes) => nodes.map((node) => node.href));
+  expect(new Set(hrefs).size).toBe(hrefs.length);
   for (const [label, href] of resources) {
-    const link = shortcuts.getByRole("link", { name: label, exact: true });
+    const link = menu.getByRole("link", { name: label, exact: true });
     await expect(link).toHaveAttribute("href", href);
     await expect(link).toHaveAttribute("target", "_blank");
   }
-  // Short screens like this one start with every group closed.
-  await shortcuts
-    .getByRole("button", { name: "Projects", exact: true })
-    .click();
-  await shortcuts
-    .getByRole("link", { name: "Library projects", exact: true })
-    .click();
-  await expect(page.locator(".project-card")).toHaveCount(3);
+  await expect(menu.getByRole("link", { name: "UCPEA website" })).toHaveAttribute("href", "https://ucpea.ct.aft.org/");
 });
 
 test("source failures have recovery actions and retain access to the original site", async ({
@@ -492,29 +468,23 @@ test("source failures have recovery actions and retain access to the original si
   await expect(page.locator(".project-card")).toHaveCount(manifest.pages.length);
 });
 
-test("original Work, UCPEA and For Fun collections expose every page on desktop and phone", async ({
+test("Work, UCPEA and For fun collections expose every page on desktop and phone", async ({
   page,
 }) => {
   const collections = [
     [
-      "Work",
+      "Work projects",
       manifest.pages.filter(
         (p) =>
           p.group !== "For Fun" && !p.path.startsWith("Pages/For Fun/") &&
           !p.path.startsWith("Pages/Work/UCPEA/"),
       ),
-      5,
     ],
     [
       "UCPEA",
       manifest.pages.filter((p) => p.path.startsWith("Pages/Work/UCPEA/")),
-      4,
     ],
-    [
-      "For Fun",
-      manifest.pages.filter((p) => p.group === "For Fun" || p.path.startsWith("Pages/For Fun/")),
-      8,
-    ],
+    ["For fun", funProjects],
   ];
   for (const width of [1024, 375]) {
     await page.setViewportSize({ width, height: 900 });
@@ -527,7 +497,7 @@ test("original Work, UCPEA and For Fun collections expose every page on desktop 
     const menu = page
       .locator(width < 800 ? ".mobile-branches" : ".sidebar-branches")
       .getByRole("navigation", { name: "Explore shortcuts" });
-    for (const [name, pages, count] of collections) {
+    for (const [name, pages] of collections) {
       const toggle = menu.getByRole("button", { name, exact: true });
       const section = menu.locator(".branched-menu__section").filter({
         has: page.getByRole("button", { name, exact: true }),
@@ -536,7 +506,7 @@ test("original Work, UCPEA and For Fun collections expose every page on desktop 
       await expect(section.getByRole("link")).toHaveCount(0);
       await toggle.focus();
       await page.keyboard.press("Enter");
-      await expect(section.getByRole("link")).toHaveCount(count);
+      await expect(section.getByRole("link")).toHaveCount(pages.length + (name === "UCPEA" ? 1 : 0));
       if (name === "UCPEA") {
         await expect(section.getByRole("link").first()).toHaveText(
           "UCPEA Member Dashboard",

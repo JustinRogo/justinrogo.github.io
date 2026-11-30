@@ -119,7 +119,6 @@ function SiteShell({ topbarSlot, playgroundsSlot }) {
         <Sidebar
           sidebar={sidebar}
           active={null}
-          route={null}
           effects={effects}
           pages={projects.data?.pages}
           compact={compact}

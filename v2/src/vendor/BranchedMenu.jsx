@@ -202,6 +202,7 @@ export default function BranchedMenu({
       />
       {items.map((item, i) => {
         const kids = item.children;
+        if (kids?.length === 0) return null;
         const rows = flattenItems(kids || []);
         const roots = rows.filter((row) => row.depth === 0);
         const isOpen = kids ? open.has(i) : false;
