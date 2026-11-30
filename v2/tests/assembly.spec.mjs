@@ -61,6 +61,7 @@ test.beforeEach(async ({ page }) => {
 test("desktop and phone assemble the original nodes at measured coordinates and restore every style", async ({
   page,
 }) => {
+  test.setTimeout(60000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   // Screenshots can take longer than the solo Layout phase on slower runners.
@@ -104,6 +105,26 @@ test("desktop and phone assemble the original nodes at measured coordinates and 
       "animation-play-state",
       "paused",
     );
+    await page.evaluate(() => {
+      window.__heroDrag = [];
+      const stop = performance.now() + 2500;
+      function sample() {
+        const cursor = document.querySelector('.assembly-layer .agent-cursor[data-target="hero-frame"]');
+        const guide = document.querySelector('[data-wireframe-id="hero-frame"]');
+        if (cursor && guide) {
+          const frame = guide.querySelector("rect").getBoundingClientRect();
+          const bounds = guide.getBoundingClientRect();
+          const tip = cursor.getBoundingClientRect();
+          window.__heroDrag.push({
+            horizontal: frame.width / (bounds.width - 2),
+            vertical: frame.height / (bounds.height - 2),
+            error: Math.hypot(tip.left - frame.right, tip.top - frame.bottom),
+          });
+        }
+        if (performance.now() < stop) requestAnimationFrame(sample);
+      }
+      requestAnimationFrame(sample);
+    });
     await page.clock.runFor(1250);
     await expect(layer(page)).toHaveAttribute("data-assembly-stage", "layout");
     expect(
@@ -129,6 +150,10 @@ test("desktop and phone assemble the original nodes at measured coordinates and 
       path: shotPath(`assembly-${width}-wireframe.png`),
     });
     await page.clock.runFor(1300);
+    const drag = await page.evaluate(() => window.__heroDrag);
+    const pulling = drag.filter(point => point.horizontal > 0.2 && point.horizontal < 0.8);
+    expect(pulling.length).toBeGreaterThan(0);
+    expect(pulling.every(point => Math.abs(point.horizontal - point.vertical) < 0.02 && point.error < 2)).toBe(true);
     await expect(layer(page)).toHaveAttribute("data-assembly-stage", "content");
     await page.clock.runFor(1100);
     await expect(layer(page)).toHaveAttribute(
@@ -460,7 +485,7 @@ test("late project data remains live and scroll interruption cannot strand hidde
   await expect(page.locator(".selected-bento .magic-bento__card")).toHaveCount(
     4,
   );
-  await expect(layer(page)).toHaveAttribute("data-assembly-state", "complete");
+  await expect(layer(page)).toHaveAttribute("data-assembly-state", "complete", { timeout: 8000 });
   await expect(page.locator(".magic-bento__cell").first()).toHaveCSS(
     "opacity",
     "1",

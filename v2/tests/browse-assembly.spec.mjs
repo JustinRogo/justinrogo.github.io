@@ -6,33 +6,38 @@ test.beforeEach(async ({ page }) => {
     localStorage.setItem("jr-v2-assembly-seen", "1");
     // Record each real section as its reveal starts, even between test assertions.
     window.builds = [];
-    const animate = Element.prototype.animate;
-    Element.prototype.animate = function (...args) {
-      if (args[0]?.[0]?.opacity === 0.55) window.builds.push(this);
-      return animate.apply(this, args);
-    };
+    new MutationObserver(records => {
+      for (const record of records) {
+        if (record.oldValue === null) window.builds.push(record.target);
+      }
+    }).observe(document, {
+      subtree: true, attributes: true, attributeOldValue: true,
+      attributeFilter: ["data-browse-building"],
+    });
   });
 });
 
-test("two visible sections each get a moving outline and a text reveal at the same time", async ({ page }) => {
+test("two visible sections build together and their text starts as the panels fade in", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.clock.install();
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 2000));
   await page.goto("/#/about");
   await expect(page.locator(".about-interests")).toBeVisible();
-  await page.clock.runFor(160);
+  await expect(page.locator(".about-intro, .about-interests").and(page.locator('[data-browse-building="drawing"]'))).toHaveCount(2);
+  await page.clock.runFor(224);
   const snapshot = () => page.evaluate(() =>
     [".about-intro", ".about-interests"].map(selector => {
       const section = document.querySelector(selector);
       const box = section.getBoundingClientRect();
-      const paths = document.querySelectorAll(".browse-mark:not([hidden]) .browse-perimeter");
-      const path = [...paths].find(p => {
-        const origin = p.closest(".browse-mark").getBoundingClientRect();
+      const frames = document.querySelectorAll(".browse-mark:not([hidden]) .browse-frame");
+      const frame = [...frames].find(rect => {
+        const origin = rect.closest(".browse-mark").getBoundingClientRect();
         return Math.abs(origin.x - box.x) < 3 && Math.abs(origin.y - box.y) < 3;
       });
       return {
-        drawn: path ? 1 - Number(path.style.strokeDashoffset) : 0,
-        written: parseFloat(section.querySelector("[data-browse-writing]")?.style.getPropertyValue("--writing-width") || "0"),
+        drawn: Number(frame?.getAttribute("width") || 0),
+        opacity: Number(getComputedStyle(section).opacity),
+        placing: Boolean(section.querySelector("[data-browse-placing]")),
       };
     })
   );
@@ -41,31 +46,43 @@ test("two visible sections each get a moving outline and a text reveal at the sa
   const next = await snapshot();
   for (const [i, section] of first.entries()) {
     expect(section.drawn).toBeGreaterThan(0);
-    expect(section.written).toBeGreaterThan(0);
+    expect(section.opacity).toBe(0);
+    expect(section.placing).toBe(false);
     expect(next[i].drawn).toBeGreaterThan(section.drawn);
-    expect(next[i].written).toBeGreaterThan(section.written);
+  }
+  await page.clock.runFor(832);
+  for (const section of await snapshot()) {
+    expect(section.opacity).toBeGreaterThan(0);
+    expect(section.placing).toBe(true);
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator(".browse-mark, [data-browse-writing], [data-browse-queued]")).toHaveCount(0);
+  await expect(page.locator(".browse-mark, [data-browse-building], [data-browse-placing], [data-browse-queued]")).toHaveCount(0);
 });
 
-test("Layout draws all four edges of the About frame with the cursor on the growing stroke", async ({ page }) => {
+test("Layout clicks the first corner and drags the frame to the opposite corner", async ({ page }) => {
   await page.clock.install();
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await page.addInitScript(() => {
-    window.traceSamples = [];
+    window.dragSamples = [];
     function sample() {
-      const path = document.querySelector(".browse-mark:not([hidden]) .browse-perimeter");
-      const box = document.querySelector(".about-intro")?.getBoundingClientRect();
-      if (path && box && path.hasAttribute("d")) {
-        const mark = path.closest(".browse-mark");
+      const rect = document.querySelector(".browse-mark:not([hidden]) .browse-frame");
+      const section = document.querySelector(".about-intro");
+      const box = section?.getBoundingClientRect();
+      if (rect && box) {
+        const mark = rect.closest(".browse-mark");
         const origin = mark.getBoundingClientRect();
         if (Math.abs(origin.x - box.x) < 1 && Math.abs(origin.y - box.y) < 1) {
           const tip = mark.querySelector(".agent-cursor").getBoundingClientRect();
           const x = tip.left - box.left, y = tip.top - box.top;
-          const progress = 1 - Number(path.style.strokeDashoffset);
-          const ink = path.getPointAtLength(progress * path.getTotalLength());
-          window.traceSamples.push({ x, y, w: box.width, h: box.height, progress, error: Math.hypot(x - ink.x, y - ink.y) });
+          const width = Number(rect.getAttribute("width")), height = Number(rect.getAttribute("height"));
+          window.dragSamples.push({
+            x, y, w: box.width, h: box.height,
+            progress: width / (box.width - 2),
+            error: Math.hypot(x - 1 - width, y - 1 - height),
+            diagonalError: Math.abs(width / (box.width - 2) - height / (box.height - 2)),
+            pulse: Number(mark.querySelector(".browse-press").style.opacity),
+            opacity: Number(getComputedStyle(section).opacity),
+          });
         }
       }
       requestAnimationFrame(sample);
@@ -74,83 +91,139 @@ test("Layout draws all four edges of the About frame with the cursor on the grow
   });
   await page.goto("/#/about");
   await expect(page.locator(".about-intro")).toBeVisible();
-  await page.clock.runFor(2300);
-  await expect.poll(() => page.evaluate(() => window.traceSamples.some(p => p.progress === 1))).toBe(true);
-  const samples = await page.evaluate(() => window.traceSamples);
-  expect(samples.some(p => p.y < 3 && p.x > p.w * 0.25 && p.x < p.w * 0.75)).toBe(true);
-  expect(samples.some(p => p.x > p.w - 3 && p.y > p.h * 0.15 && p.y < p.h * 0.85)).toBe(true);
-  expect(samples.some(p => p.y > p.h - 3 && p.x > p.w * 0.25 && p.x < p.w * 0.75)).toBe(true);
-  expect(samples.some(p => p.x < 3 && p.y > p.h * 0.15 && p.y < p.h * 0.85)).toBe(true);
+  await page.clock.runFor(1800);
+  const samples = await page.evaluate(() => window.dragSamples);
+  expect(samples.some(p => p.progress === 0 && p.x < 3 && p.y < 3 && p.pulse > 0.5)).toBe(true);
+  expect(samples.some(p => p.progress > 0.35 && p.progress < 0.65)).toBe(true);
+  expect(samples.filter(p => p.progress < 1).every(p => p.opacity === 0)).toBe(true);
+  const fade = samples.filter(p => p.opacity > 0 && p.opacity < 1);
+  expect(fade.length).toBeGreaterThan(1);
+  expect(fade.every(p => p.progress === 1)).toBe(true);
+  expect(fade.at(-1).opacity).toBeGreaterThan(fade[0].opacity);
   expect(Math.max(...samples.map(p => p.error))).toBeLessThan(2);
+  expect(Math.max(...samples.map(p => p.diagonalError))).toBeLessThan(0.01);
   const end = samples.at(-1);
-  expect(end.y).toBeLessThan(3);
-  expect(end.x).toBeLessThan(50);
+  expect(end.progress).toBe(1);
+  expect(end.y).toBeGreaterThan(end.h - 3);
+  expect(end.x).toBeGreaterThan(end.w - 3);
+  await expect(page.locator(".about-intro")).toHaveCSS("opacity", "1");
 });
 
-test("Content reveals wrapped text at the caret and restores it when motion is disabled mid-line", async ({ page }) => {
+test("Content drags a box and places short and wrapped text at the same speed", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.install();
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
-  await page.goto("/#/tools");
-  // Isolate glyph pixels from the decorative background and the cursor overlay.
-  await page.addStyleTag({ content: `
-    .view { animation: none !important; }
-    .view-projects .page-heading { background: black !important; opacity: 1 !important; }
-    .view-projects .page-heading h1 { color: white !important; width: 7ch; font: 40px/1.25 Georgia !important; }
-    .view-projects .page-heading h1::after { display: none !important; }
-    .browse-assembly { opacity: 0; }
-  ` });
-  await page.evaluate(() => { location.hash = "/projects"; });
-  const heading = page.locator(".view-projects h1");
-  await expect(heading).toBeVisible();
-  let samples;
-  for (let i = 0; i < 70 && !samples; i++) {
-    await page.clock.runFor(24);
-    samples = await heading.evaluate(el => {
-      if (!el.hasAttribute("data-browse-writing")) return null;
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      const rows = [...range.getClientRects()].filter(r => r.width && r.height);
-      const caret = document.querySelector(".browse-caret").getBoundingClientRect();
-      const row = rows.find(r => caret.bottom > r.top && caret.bottom <= r.bottom);
-      if (row !== rows[1] || !row || caret.x < row.left + row.width * .32 || caret.x > row.left + row.width * .68) return null;
-      const clip = (left, right, r) => ({
-        x: Math.ceil(left), y: Math.ceil(r.top), width: Math.floor(right) - Math.ceil(left),
-        height: Math.floor(r.bottom) - Math.ceil(r.top),
-      });
-      return { previous: clip(rows[0].left, rows[0].right, rows[0]), ahead: clip(caret.x + 2, row.right, row) };
-    });
-  }
-  expect(samples).toBeTruthy();
-  async function ink(clip) {
-    const png = await page.screenshot({ clip });
-    return page.evaluate(async data => {
-      const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
-      const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
-      const canvas = new OffscreenCanvas(image.width, image.height);
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(image, 0, 0);
-      const pixels = ctx.getImageData(0, 0, image.width, image.height).data;
-      let bright = 0;
-      for (let i = 0; i < pixels.length; i += 4) if (pixels[i] > 160) bright++;
-      return bright;
-    }, png.toString("base64"));
-  }
-  const before = await ink(samples.ahead);
-  const completedLine = await ink(samples.previous);
-  expect(completedLine).toBeGreaterThan(20);
-  // The as-yet-unwritten suffix must look exactly as it does with its ink removed.
-  const noInk = await page.addStyleTag({ content: ".view-projects .page-heading h1 { color: transparent !important; }" });
-  expect(await ink(samples.ahead)).toBe(before);
-  await noInk.evaluate(el => el.remove());
-  const full = await page.addStyleTag({ content: ".view-projects h1 { mask-size: 100% 100%, 0 0 !important; }" });
-  expect(Math.abs(await ink(samples.previous) - completedLine)).toBeLessThan(4);
-  expect(await ink(samples.ahead)).toBeGreaterThan(before + 15);
-  await full.evaluate(el => el.remove());
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(heading).not.toHaveAttribute("data-browse-writing");
-  expect(await heading.evaluate(el => getComputedStyle(el).maskImage)).toBe("none");
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 2000));
+  await page.goto("/#/about");
+  await page.addStyleTag({ content: ".about-greeting p { max-width: 22ch; }" });
+  await expect(page.locator(".about-greeting")).toBeVisible();
+  await page.evaluate(() => {
+    window.textPlacements = [".about-greeting h1", ".about-greeting p"].map(selector => ({
+      node: document.querySelector(selector),
+      samples: [],
+    }));
+    function sample(now) {
+      for (const { node, samples } of window.textPlacements) {
+        const bounds = node.getBoundingClientRect();
+        const frames = document.querySelectorAll(".browse-mark:not([hidden]):not([data-browse-pass]) .browse-text-frame");
+        const frame = [...frames].find(candidate => {
+          const origin = candidate.closest(".browse-mark").getBoundingClientRect();
+          return Math.abs(origin.left - bounds.left) < 2 && Math.abs(origin.top - bounds.top) < 2;
+        });
+        if (!frame) continue;
+        const plain = frame.closest(".browse-mark").querySelector(".browse-plain");
+        const visibleText = node.hasAttribute("data-browse-plain") ? plain : node;
+        const press = frame.parentElement.querySelector(".browse-press");
+        const tip = frame.closest(".browse-mark").querySelector(".agent-cursor").getBoundingClientRect();
+        const right = bounds.left + Number(frame.getAttribute("x")) + Number(frame.getAttribute("width"));
+        const bottom = bounds.top + Number(frame.getAttribute("y")) + Number(frame.getAttribute("height"));
+        samples.push({
+          now, hidden: getComputedStyle(visibleText).maskImage !== "none",
+          width: Number(frame.getAttribute("width")), height: Number(frame.getAttribute("height")),
+          pulse: Number(press.style.opacity), error: Math.hypot(tip.x - right, tip.y - bottom),
+        });
+      }
+      requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+  });
+  await page.clock.runFor(3700);
+  const placements = await page.evaluate(() => window.textPlacements.map(job => job.samples));
+  const durations = placements.map(samples => {
+    expect(samples.some(sample => sample.hidden && sample.width === 0 && sample.pulse > .5)).toBe(true);
+    const drop = samples.findIndex(sample => !sample.hidden);
+    expect(drop).toBeGreaterThan(1);
+    expect(samples[drop - 1].width).toBeGreaterThan(samples[0].width);
+    expect(Math.max(...samples.map(sample => sample.error))).toBeLessThan(2);
+    return samples[drop].now - samples[0].now;
+  });
+  expect(placements[1].at(-1).height).toBeGreaterThan(placements[0].at(-1).height);
+  expect(Math.abs(durations[0] - durations[1])).toBeLessThanOrEqual(16);
+  expect(durations[0]).toBeGreaterThanOrEqual(464);
+  expect(durations[0]).toBeLessThanOrEqual(496);
 });
+
+for (const blockStyle of [false, true]) {
+  test(`Style clicks to apply ${blockStyle ? "block typography" : "inline emphasis"} instantly`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.clock.install();
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 2000));
+    await page.goto("/#/about");
+    if (blockStyle) {
+      await page.addStyleTag({ content: "#main .about-greeting h1 { text-transform: uppercase; font-weight: 700; }" });
+    }
+    const heading = page.locator(".about-greeting h1");
+    const initialBox = await heading.boundingBox();
+    const plain = page.locator(".browse-plain").filter({ hasText: /Hi, I’m Justin/ });
+    await page.clock.runFor(1344);
+    await expect(heading).toHaveAttribute("data-browse-plain");
+    await expect(plain).toHaveCount(1);
+    await expect(plain).toHaveCSS("text-transform", "none");
+    await expect(plain).toHaveCSS("font-weight", "400");
+    await expect(plain).toHaveCSS("font-style", "normal");
+    expect((await heading.boundingBox()).height).toBeCloseTo(initialBox.height);
+    const styleCursor = plain.locator("..").locator(".browse-format-mark .agent-cursor");
+    await expect(styleCursor).toBeHidden();
+
+    for (let frame = 0; frame < 30 && !await styleCursor.isVisible(); frame++) {
+      await page.clock.runFor(32);
+    }
+    await expect(styleCursor).toBeVisible();
+    await expect(heading).toHaveAttribute("data-browse-plain");
+    await expect(styleCursor.locator(".agent-click")).toHaveCSS("opacity", "0");
+
+    for (let frame = 0; frame < 12 && await heading.getAttribute("data-browse-plain") !== null; frame++) {
+      await page.clock.runFor(16);
+    }
+    await expect(heading).not.toHaveAttribute("data-browse-plain");
+    await expect(heading).toHaveCSS("mask-image", "none");
+    await expect(plain).toHaveCSS("visibility", "hidden");
+    expect(await styleCursor.locator(".agent-click").evaluate(el => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0);
+    const tip = await styleCursor.boundingBox();
+    const word = await heading.locator("em").boundingBox();
+    expect(tip.y).toBeGreaterThan(word.y);
+    expect(tip.y).toBeLessThan(word.y + word.height);
+    if (blockStyle) {
+      const center = await heading.evaluate(el => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const bounds = range.getBoundingClientRect();
+        return (bounds.left + bounds.right) / 2;
+      });
+      expect(Math.abs(tip.x - center)).toBeLessThan(2);
+      await expect(heading).toHaveCSS("text-transform", "uppercase");
+      await expect(heading).toHaveCSS("font-weight", "700");
+    } else {
+      expect(tip.x).toBeGreaterThan(word.x);
+      expect(tip.x).toBeLessThan(word.x + word.width);
+    }
+    await expect(heading.locator("em")).toHaveCSS("font-style", "italic");
+    expect((await heading.boundingBox()).height).toBeCloseTo(initialBox.height);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(styleCursor).toHaveCount(0);
+    await expect(heading).toHaveCSS("mask-image", "none");
+  });
+}
 
 test("the ring follows filters, supports keyboard wraparound, and bookmarks the captioned project", async ({ page }) => {
   await page.goto("/#/projects?group=Library");
@@ -180,6 +253,9 @@ test("scrolling and changing views build new sections once, and Calm mode stops 
   await page.goto("/#/about");
   const builds = selector => page.evaluate(s => window.builds.filter(el => el.matches(s)).length, selector);
   await expect.poll(() => builds(".about-intro")).toBe(1);
+  await page.locator(".about-intro").getByRole("link", { name: "Email me" }).focus();
+  await expect(page.locator(".about-intro")).not.toHaveAttribute("data-browse-building");
+  await expect(page.locator(".about-intro")).toHaveCSS("opacity", "1");
   await page.locator("#say-hello").scrollIntoViewIfNeeded();
   await expect.poll(() => builds("#say-hello")).toBe(1);
   await page.evaluate(() => scrollTo(0, 0));

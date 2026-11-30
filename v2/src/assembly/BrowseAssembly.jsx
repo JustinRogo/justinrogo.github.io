@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import AgentCursor from "./AgentCursor.jsx";
 import { assemblyConfig } from "./assemblyConfig.js";
-import { traceFrame, writeText } from "./browseDrawing.js";
+import { dragFrame, placeText } from "./browseDrawing.js";
 import "./assembly.css";
 
 // Observe reading units, leaving the controls and the internals of each widget alone.
@@ -25,7 +25,7 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
   const layer = useRef(null);
 
   useLayoutEffect(() => {
-    if (!enabled || !window.IntersectionObserver || !Element.prototype.animate) return;
+    if (!enabled || !window.IntersectionObserver) return;
     const root = view ? document.querySelector(`#main > [data-view="${view}"]`) : document.getElementById("main");
     if (!root) return;
     if (introBusy) {
@@ -38,10 +38,10 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
     }
 
     const crew = Array.from(layer.current.children, (mark, i) => ({
-      mark, start: cursorRoles[i] === 0 ? traceFrame : writeText, pending: new Set(), job: null,
+      mark, start: cursorRoles[i] === 0 ? dragFrame : placeText, pending: new Set(), job: null,
     }));
-    const framers = crew.filter(lane => lane.start === traceFrame);
-    const writers = crew.filter(lane => lane.start === writeText);
+    const framers = crew.filter(lane => lane.start === dragFrame);
+    const writers = crew.filter(lane => lane.start === placeText);
     let frame = 0;
 
     function finish(lane) {
@@ -51,16 +51,25 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
     }
 
     function release(lane, node) {
-      lane.pending.delete(node);
-      if (lane.start === writeText) node.removeAttribute("data-browse-queued");
+      if (!lane.pending.delete(node)) return;
+      if (lane.start === placeText) node.removeAttribute("data-browse-queued");
+      else node.removeAttribute("data-browse-building");
     }
 
     function startNext(lane, now) {
       for (const node of lane.pending) {
-        release(lane, node);
-        if (!root.contains(node)) continue;
+        if (!root.contains(node)) {
+          release(lane, node);
+          continue;
+        }
         const box = node.getBoundingClientRect();
-        if (box.width < 2 || box.height < 2 || box.bottom <= 0 || box.top >= innerHeight) continue;
+        if (box.width < 2 || box.height < 2 || box.bottom <= 0 || box.top >= innerHeight) {
+          release(lane, node);
+          continue;
+        }
+        if (lane.start === placeText && node.closest('[data-browse-building="drawing"]')) continue;
+        lane.pending.delete(node);
+        node.removeAttribute("data-browse-queued");
         observer.unobserve(node);
         seen.current.add(node);
         const drawing = lane.start(node, lane.mark, box);
@@ -121,11 +130,21 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
             continue;
           }
           target.dataset.browseQueued = "";
+        } else {
+          // Let each cursor reserve its next panel. Keep excess panels immediately readable,
+          // and leave nested panels visible while their parent is being built.
+          const staged = '[data-browse-building]';
+          if (workload(lane) >= 2 || target.closest(staged) || target.querySelector(staged)) {
+            observer.unobserve(target);
+            seen.current.add(target);
+            continue;
+          }
+          target.dataset.browseBuilding = "drawing";
         }
         lane.pending.add(target);
       }
       if (!frame && crew.some(lane => lane.pending.size)) frame = requestAnimationFrame(tick);
-    }, { rootMargin: "0px 0px -24px" });
+    });
 
     function observe(node) {
       if (!seen.current.has(node) && node.closest(targets) && !node.closest('dialog, [aria-hidden="true"], .sr-only')) observer.observe(node);
@@ -147,12 +166,11 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
     });
     additions.observe(root, { childList: true, subtree: true });
 
-    const restoreFocusedText = event => {
-      for (const lane of writers) {
-        const text = lane.job?.node;
-        if (text && (text.contains(event.target) || event.target.contains(text))) finish(lane);
+    const restoreInteraction = event => {
+      for (const lane of crew) {
+        if (lane.job?.node.contains(event.target)) finish(lane);
         for (const node of lane.pending) {
-          if (node.contains(event.target) || event.target.contains(node)) {
+          if (node.contains(event.target)) {
             release(lane, node);
             observer.unobserve(node);
             seen.current.add(node);
@@ -160,13 +178,15 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
         }
       }
     };
-    root.addEventListener("focusin", restoreFocusedText);
+    root.addEventListener("focusin", restoreInteraction);
+    root.addEventListener("pointerdown", restoreInteraction, true);
     return () => {
       cancelAnimationFrame(frame);
       additions.disconnect();
       observer.disconnect();
-      root.removeEventListener("focusin", restoreFocusedText);
-      for (const lane of writers) for (const node of lane.pending) release(lane, node);
+      root.removeEventListener("focusin", restoreInteraction);
+      root.removeEventListener("pointerdown", restoreInteraction, true);
+      for (const lane of crew) for (const node of lane.pending) release(lane, node);
       crew.forEach(finish);
     };
   }, [view, enabled, introBusy]);
@@ -177,11 +197,18 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
       {cursorRoles.map((role, i) => (
         <div key={i} className="browse-mark" hidden style={{ color: assemblyConfig.colors[role] }}>
           <AgentCursor color={assemblyConfig.colors[role]} label={assemblyConfig.labels[role]} />
-          {role === 0 ? (
-            <svg className="browse-outline" width="1" height="1">
-              <path className="browse-perimeter" pathLength="1" />
-            </svg>
-          ) : <span className="browse-caret" />}
+          <svg className="browse-outline" width="1" height="1">
+            <rect className={role === 0 ? "browse-frame" : "browse-text-frame"} width="0" height="0" />
+            <circle className="browse-press" r="0" />
+          </svg>
+          {role !== 0 && (
+            <>
+              <div className="browse-plain" />
+              <div className="browse-format-mark" style={{ color: assemblyConfig.colors[3] }}>
+                <AgentCursor color={assemblyConfig.colors[3]} label="Style" />
+              </div>
+            </>
+          )}
         </div>
       ))}
     </div>

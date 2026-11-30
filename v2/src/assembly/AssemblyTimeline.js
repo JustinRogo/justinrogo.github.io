@@ -116,12 +116,14 @@ export function createAssemblyTimeline({
         const handles = guide.querySelector("path");
         const click = cursor.querySelector(".agent-click");
         const b = job.box;
-        const stroke = job.effect === "trace";
+        const drag = job.effect === "drag";
         const text = job.effect === "text";
         const vertical = job.effect === "links" && b.height > b.width;
         const anchor =
-          stroke || text
-            ? point(b.left + 2, b.top + (text ? b.height * 0.5 : 2))
+          drag
+            ? { x: b.left + 1, y: b.top + 1 }
+            : text
+            ? point(b.left + 2, b.top + b.height * 0.5)
             : point(
                 b.left + Math.min(b.width * 0.22, 42),
                 b.top + Math.min(b.height * 0.28, 34),
@@ -206,74 +208,44 @@ export function createAssemblyTimeline({
             attr: {
               x: 1,
               y: 1,
-              width: b.width - 2,
-              height: b.height - 2,
-              rx: stroke ? b.radius : text ? 1 : 6,
+              width: drag ? 0 : b.width - 2,
+              height: drag ? 0 : b.height - 2,
+              rx: drag ? b.radius : text ? 1 : 6,
             },
-            strokeDashoffset: 1,
+            strokeDashoffset: drag ? 0 : 1,
           },
           at,
         );
-        const x = 1,
-          y = 1,
-          r = x + b.width - 2,
-          d = y + b.height - 2;
-        timeline.set(
-          handles,
-          {
-            attr: {
-              d: `M${x - 2} ${y - 2}h4v4h-4Z M${r - 2} ${d - 2}h4v4h-4Z`,
+        if (!drag) {
+          timeline.set(
+            handles,
+            {
+              attr: { d: `M-1 -1h4v4h-4Z M${b.width - 3} ${b.height - 3}h4v4h-4Z` },
             },
-          },
-          at,
-        );
-        timeline.set(guide, { opacity: intensity }, at);
-        if (!stroke)
+            at,
+          );
           timeline.to(
             rect,
             { strokeDashoffset: 0, duration, ease: "none" },
             at,
           );
+        }
+        timeline.set(guide, { opacity: intensity }, at);
         if (!job.wireframe)
           timeline.to(
             guide,
             { opacity: 0, duration: Math.min(0.1, total * 0.025) },
             at + duration,
           );
-        if (stroke) {
-          const corners = [
-            point(b.left + b.width - 2, b.top + 2),
-            point(b.left + b.width - 2, b.top + b.height - 2),
-            point(b.left + 2, b.top + b.height - 2),
-            anchor,
-          ];
-          const lengths = [b.width, b.height, b.width, b.height];
-          const perimeter = 2 * (b.width + b.height);
-          let progress = 0;
-          corners.forEach((corner, k) => {
-            const fraction = lengths[k] / perimeter;
-            const segment = at + duration * progress;
-            timeline.to(
-              cursor,
-              {
-                ...corner,
-                duration: duration * fraction,
-                ease: "power1.inOut",
-              },
-              segment,
-            );
-            progress += fraction;
-            timeline.to(
-              rect,
-              {
-                strokeDashoffset: 1 - progress,
-                duration: duration * fraction,
-                ease: "power1.inOut",
-              },
-              segment,
-            );
-          });
-          positions[index] = anchor;
+        if (drag) {
+          const width = b.width - 2, height = b.height - 2;
+          const end = { x: anchor.x + width, y: anchor.y + height };
+          const dragAt = at + duration * 0.12;
+          const timing = { duration: duration * 0.88, ease: "power1.inOut" };
+          timeline.to(cursor, { ...end, ...timing }, dragAt);
+          timeline.to(rect, { attr: { width, height }, ...timing }, dragAt);
+          timeline.call(() => { cursor.dataset.flip = String(end.x > viewport.width - 120); }, null, at + duration * 0.5);
+          positions[index] = end;
         } else if (text || job.effect === "links") {
           const end = vertical
             ? point(anchor.x, b.top + b.height - 6)

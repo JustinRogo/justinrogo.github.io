@@ -22,7 +22,7 @@ export const layoutTasks = [
   { id: "featured-1", at: 0.46, duration: 0.035 },
   { id: "featured-2", at: 0.52, duration: 0.03 },
   { id: "featured-3", at: 0.57, duration: 0.03 },
-].map((task) => ({ ...task, cursor: 0, effect: "trace", wireframe: true }));
+].map((task) => ({ ...task, cursor: 0, effect: "drag", wireframe: true }));
 
 export const assemblyTasks = [
   { id: "shell", cursor: 1, at: 0.38, duration: 0.055, effect: "surface" },

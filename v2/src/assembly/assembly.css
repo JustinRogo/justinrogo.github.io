@@ -36,42 +36,47 @@ html:has(
   pointer-events: none;
   contain: strict;
 }
-.browse-mark, .browse-outline, .browse-caret { position: absolute; inset: 0 auto auto 0; }
+.browse-mark, .browse-outline, .browse-format-mark,
+.browse-plain, .browse-plain span {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
 .browse-outline { overflow: visible; }
-.browse-perimeter {
-  fill: none;
+.browse-frame, .browse-text-frame {
+  fill: currentColor;
+  fill-opacity: .08;
   stroke: currentColor;
   stroke-width: 1.6px;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
 }
-.browse-caret {
-  width: 1.5px;
-  height: var(--caret-height);
-  transform: translate(var(--tip-x), calc(var(--tip-y) - var(--caret-height)));
-  background: currentColor;
+.browse-press { fill: none; stroke: currentColor; stroke-width: 1.5px; }
+.browse-format-mark { display: none; }
+.browse-mark[data-browse-pass] .browse-format-mark { display: block; }
+.browse-mark[data-browse-pass] > :is(.agent-cursor, .browse-outline) { display: none; }
+.browse-mark[data-browse-pass="applied"] .browse-plain { visibility: hidden; }
+.browse-plain {
+  font-weight: 400;
+  font-style: normal;
+  white-space: pre;
 }
+.browse-plain span { transform-origin: left center; }
+.browse-mark > .agent-cursor, .browse-format-mark { z-index: 1; }
 .browse-mark .agent-cursor {
   transform: translate(var(--tip-x), var(--tip-y)) scale(.78);
   transform-origin: top left;
   opacity: 1;
 }
-/* Keep completed rows and only the portion of the current row behind the caret.
-   CSS masks leave line layout, accessibility and pointer hit regions intact. */
-[data-browse-queued] { mask-image: linear-gradient(transparent, transparent); }
-[data-browse-writing] {
-  --writing-side: left;
-  mask-image: linear-gradient(black, black), linear-gradient(black, black);
-  mask-position: left top, var(--writing-side) 0 top var(--written-rows, 0px);
-  mask-size: 100% var(--written-rows, 0px), var(--writing-width, 0px) var(--writing-height, 0px);
-  mask-repeat: no-repeat;
+#main [data-browse-building]:not(:focus-within) { opacity: var(--browse-panel-opacity, 0); }
+/* Stage the ink without shifting the page or changing pointer hit regions. */
+:is([data-browse-placing], [data-browse-queued], [data-browse-plain]) {
+  mask-image: linear-gradient(transparent, transparent);
 }
-[data-browse-writing="rtl"] { --writing-side: right; }
 :root[data-calm="true"] .browse-assembly { display: none; }
-:root[data-calm="true"] :is([data-browse-writing], [data-browse-queued]) { mask-image: none; }
+:root[data-calm="true"] #main [data-browse-building] { --browse-panel-opacity: 1 !important; }
+:root[data-calm="true"] :is([data-browse-placing], [data-browse-queued], [data-browse-plain]) { mask-image: none; }
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
   .browse-assembly { display: none; }
-  :is([data-browse-writing], [data-browse-queued]) { mask-image: none; }
+  #main [data-browse-building] { --browse-panel-opacity: 1 !important; }
+  :is([data-browse-placing], [data-browse-queued], [data-browse-plain]) { mask-image: none !important; }
 }
 .assembly-guide {
   position: absolute;
@@ -87,6 +92,11 @@ html:has(
 .assembly-guide rect {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
+}
+.assembly-wireframe rect {
+  fill: currentColor;
+  fill-opacity: .05;
+  stroke-dasharray: none;
 }
 .assembly-guide path {
   fill: currentColor;
