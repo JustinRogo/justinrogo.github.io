@@ -30,8 +30,10 @@ import {
 import { transitionStyle } from "./botanical/styleTransition.js";
 import { centerOf, reveal } from "./botanical/reveal.js";
 import { LinkBaseContext } from "./links.js";
+import BrowseAssembly from "./assembly/BrowseAssembly.jsx";
 import {
   PREFERENCES_KEY,
+  browseAssemblyOn,
   defaultPreferences,
   validPreferences,
 } from "./preferences.js";
@@ -103,6 +105,7 @@ function SiteShell({ topbarSlot, playgroundsSlot }) {
   return (
     <SiteStyleContext.Provider value={siteStyle}>
       <LinkBaseContext.Provider value="/">
+        <BrowseAssembly enabled={effects && !settings && browseAssemblyOn(preferences) && new URLSearchParams(location.search).get("intro") !== "0"} />
         <span id={newTabNote} hidden>
           Opens in a new tab
         </span>

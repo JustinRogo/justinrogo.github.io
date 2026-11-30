@@ -1,4 +1,5 @@
 import { Dialog, newTabNote } from "./UI.jsx";
+import { browseAssemblyOn } from "../preferences.js";
 import { backgroundOptions } from "./backgroundOptions.js";
 import {
   botanicalBackgrounds,
@@ -136,6 +137,14 @@ export default function Settings({
           checked={preferences.intro !== false}
           onChange={(e) => set({ intro: e.target.checked })}
         />
+      </label>
+      <label className="switch-row">
+        <span>
+          <strong>Build as I browse</strong>
+          <small>Let cursors assemble new sections as I scroll and change pages.</small>
+        </span>
+        <input type="checkbox" role="switch" checked={!preferences.calm && !reduced && browseAssemblyOn(preferences)}
+          disabled={preferences.calm || reduced} onChange={e => set({ browseAssembly: e.target.checked })} />
       </label>
       <fieldset>
         <legend>Page background</legend>

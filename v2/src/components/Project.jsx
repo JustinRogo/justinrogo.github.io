@@ -2,7 +2,13 @@ import { useState } from "react";
 import { groupOf, projectHref } from "../content.js";
 import Icon from "./Icon.jsx";
 import { ExternalLink } from "./UI.jsx";
+import previewSources from "../../assets/project-previews/sources.json";
 const previewBase = "/v2/assets/project-previews/";
+const portraitProjects = new Set(previewSources.filter(source => source.portraitImage).map(source => source.path));
+export function previewPath(project) {
+  return previewBase + project.path.replace(/^Pages\//, "").replace(/\.html$/, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-");
+}
 // `decorative` is for cards that show the project's title beside the image.
 // `sizes` is the widest the image displays; v2/resize-images.mjs writes the smaller copies.
 export function ProjectPreview({
@@ -13,11 +19,7 @@ export function ProjectPreview({
   sizes = "(max-width: 400px) 100vw, 400px",
 }) {
   const [previewFailed, setPreviewFailed] = useState(false);
-  const previewName = project.path
-    .replace(/^Pages\//, "")
-    .replace(/\.html$/, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-");
+  const preview = previewPath(project);
   return (
     <div className={`project-preview ${className}`.trim()}>
       {previewFailed ? (
@@ -25,8 +27,8 @@ export function ProjectPreview({
       ) : (
         <img
           className="project-preview-landscape"
-          src={`${previewBase}${previewName}.jpg`}
-          srcSet={`${previewBase}${previewName}-480.webp 480w, ${previewBase}${previewName}-800.webp 800w, ${previewBase}${previewName}.jpg 1200w`}
+          src={`${preview}.jpg`}
+          srcSet={`${preview}-480.webp 480w, ${preview}-800.webp 800w, ${preview}.jpg 1200w`}
           sizes={sizes}
           alt={decorative ? "" : `Screenshot of ${project.title}`}
           loading="lazy"
@@ -36,10 +38,10 @@ export function ProjectPreview({
           onError={() => setPreviewFailed(true)}
         />
       )}
-      {tall && !previewFailed && (
+      {tall && portraitProjects.has(project.path) && !previewFailed && (
         <img
           className="project-preview-portrait"
-          src={`${previewBase}${previewName}-portrait.jpg`}
+          src={`${preview}-portrait.jpg`}
           alt={`Screenshot of ${project.title}`}
           loading="lazy"
           decoding="async"

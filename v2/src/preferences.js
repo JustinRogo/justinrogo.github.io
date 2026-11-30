@@ -23,6 +23,7 @@ export const validPreferences = (p) =>
   typeof p.calm === "boolean" &&
   typeof p.atmosphere === "boolean" &&
   (p.intro === undefined || typeof p.intro === "boolean") &&
+  (p.browseAssembly === undefined || typeof p.browseAssembly === "boolean") &&
   (p.background === undefined ||
     backgroundOptions.some(({ id }) => id === p.background)) &&
   (p.style === undefined || styleIds.includes(p.style)) &&
@@ -30,3 +31,6 @@ export const validPreferences = (p) =>
     botanicalBackgrounds.some(({ id }) => id === p.botanicalBackground)) &&
   (p.risoBackground === undefined ||
     risoBackgrounds.some(({ id }) => id === p.risoBackground));
+
+// Honor a returning visitor's existing cursor preference until they choose this one.
+export const browseAssemblyOn = p => p.browseAssembly ?? (p.intro !== false);

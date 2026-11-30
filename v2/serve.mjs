@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { buildV2 } from "./build.mjs";
 import { buildHomepage } from "../scripts/build-homepage.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
+const port = Number(process.env.V2_PREVIEW_PORT || 4392);
 await buildV2({ watch: process.argv.includes("--watch") });
 await buildHomepage();
 const types = {
@@ -59,6 +60,6 @@ http
       res.writeHead(404).end();
     }
   })
-  .listen(4392, "127.0.0.1", () =>
-    console.log("V2 preview: http://127.0.0.1:4392/"),
+  .listen(port, "127.0.0.1", () =>
+    console.log(`V2 preview: http://127.0.0.1:${port}/`),
   );

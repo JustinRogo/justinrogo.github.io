@@ -32,6 +32,7 @@ import {
 } from "./botanical/siteStyle.js";
 import {
   PREFERENCES_KEY,
+  browseAssemblyOn,
   defaultPreferences,
   validPreferences,
 } from "./preferences.js";
@@ -188,6 +189,7 @@ function App() {
           saved={safeSaved}
           onSave={toggleSave}
           effects={effects && fine && active === "projects"}
+          showCarousel={!preferences.calm && !reduced && !forcedColors && !highContrast && active === "projects"}
           theme={theme}
         />
       ),
@@ -219,6 +221,8 @@ function App() {
     <SiteStyleContext.Provider value={siteStyle}>
     <HomepageAssembly
       active={active === "home"}
+      view={active}
+      browseEnabled={effects && !settings && browseAssemblyOn(preferences)}
       enabled={effects && preferences.intro !== false && !settings}
     >
       <PageBackground

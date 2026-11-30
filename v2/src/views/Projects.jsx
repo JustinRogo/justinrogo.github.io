@@ -1,6 +1,7 @@
 import { groupOf } from "../content.js";
 import Icon from "../components/Icon.jsx";
 import { ProjectCard } from "../components/Project.jsx";
+import ProjectCarousel from "../components/ProjectCarousel.jsx";
 import { LoadState } from "../components/UI.jsx";
 import MagicBento from "../vendor/MagicBento.jsx";
 
@@ -25,6 +26,7 @@ export default function Projects({
   saved,
   onSave,
   effects,
+  showCarousel,
   theme,
 }) {
   const group = params.get("group") || "All";
@@ -100,38 +102,43 @@ export default function Projects({
       >
         {() =>
           matches.length ? (
-            <MagicBento
-              className="project-bento"
-              items={matches.map((project) => ({
-                id: project.path,
-                className: `project-tile project-tile--${tileSize(project)}`,
-                content: (
-                  <ProjectCard
-                    project={project}
-                    tall={tileSize(project) === "tall"}
-                    wide={tileSize(project) === "wide"}
-                    saved={saved.includes(project.path)}
-                    onSave={onSave}
-                  />
-                ),
-              }))}
-              columns={3}
-              rowHeight={195}
-              radius={12}
-              gap={14}
-              theme={theme}
-              glowColor="#f97316"
-              textAutoHide={false}
-              enableStars={effects}
-              particleCount={38}
-              spotlightRadius={320}
-              enableSpotlight={effects}
-              enableBorderGlow={effects}
-              enableTilt={effects}
-              enableMagnetism={effects}
-              disableAnimations={!effects}
-              intro={false}
-            />
+            <>
+              {showCarousel && matches.length > 1 && (
+                <ProjectCarousel key={matches.map(p => p.path).join("|")} projects={matches} saved={saved} onSave={onSave} />
+              )}
+              <MagicBento
+                className="project-bento"
+                items={matches.map((project) => ({
+                  id: project.path,
+                  className: `project-tile project-tile--${tileSize(project)}`,
+                  content: (
+                    <ProjectCard
+                      project={project}
+                      tall={tileSize(project) === "tall"}
+                      wide={tileSize(project) === "wide"}
+                      saved={saved.includes(project.path)}
+                      onSave={onSave}
+                    />
+                  ),
+                }))}
+                columns={3}
+                rowHeight={195}
+                radius={12}
+                gap={14}
+                theme={theme}
+                glowColor="#f97316"
+                textAutoHide={false}
+                enableStars={effects}
+                particleCount={38}
+                spotlightRadius={320}
+                enableSpotlight={effects}
+                enableBorderGlow={effects}
+                enableTilt={effects}
+                enableMagnetism={effects}
+                disableAnimations={!effects}
+                intro={false}
+              />
+            </>
           ) : (
             <div className="empty-state">
               <Icon name="search" size={32} />

@@ -1,5 +1,11 @@
 [
   {
+    "path": "Pages/Personal/Slopcore.html",
+    "image": "personal-slopcore.jpg",
+    "url": "http://127.0.0.1:57436/Pages/Personal/Slopcore.html",
+    "captured": "2026-11-30T15:34:05.487Z"
+  },
+  {
     "path": "Pages/Updates/index.html",
     "image": "updates-index.jpg",
     "url": "https://justinrogo.vercel.app/updates",

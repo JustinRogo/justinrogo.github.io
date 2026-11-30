@@ -28,6 +28,51 @@ html:has(
   mask-image: radial-gradient(ellipse, #0005, transparent 75%);
   opacity: 0;
 }
+.browse-assembly {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.browse-mark, .browse-outline, .browse-caret { position: absolute; inset: 0 auto auto 0; }
+.browse-outline { overflow: visible; }
+.browse-perimeter {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6px;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.browse-caret {
+  width: 1.5px;
+  height: var(--caret-height);
+  transform: translate(var(--tip-x), calc(var(--tip-y) - var(--caret-height)));
+  background: currentColor;
+}
+.browse-mark .agent-cursor {
+  transform: translate(var(--tip-x), var(--tip-y)) scale(.78);
+  transform-origin: top left;
+  opacity: 1;
+}
+/* Keep completed rows and only the portion of the current row behind the caret.
+   CSS masks leave line layout, accessibility and pointer hit regions intact. */
+[data-browse-queued] { mask-image: linear-gradient(transparent, transparent); }
+[data-browse-writing] {
+  --writing-side: left;
+  mask-image: linear-gradient(black, black), linear-gradient(black, black);
+  mask-position: left top, var(--writing-side) 0 top var(--written-rows, 0px);
+  mask-size: 100% var(--written-rows, 0px), var(--writing-width, 0px) var(--writing-height, 0px);
+  mask-repeat: no-repeat;
+}
+[data-browse-writing="rtl"] { --writing-side: right; }
+:root[data-calm="true"] .browse-assembly { display: none; }
+:root[data-calm="true"] :is([data-browse-writing], [data-browse-queued]) { mask-image: none; }
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .browse-assembly { display: none; }
+  :is([data-browse-writing], [data-browse-queued]) { mask-image: none; }
+}
 .assembly-guide {
   position: absolute;
   inset: 0;

@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import AgentCursor from "./AgentCursor.jsx";
+import BrowseAssembly from "./BrowseAssembly.jsx";
 import { assemblyConfig, layoutTasks } from "./assemblyConfig.js";
 import { createAssemblyTimeline } from "./AssemblyTimeline.js";
 import Icon from "../components/Icon.jsx";
@@ -96,6 +97,8 @@ export function ReplayAssembly() {
 export default function HomepageAssembly({
   active,
   enabled,
+  view,
+  browseEnabled,
   config = assemblyConfig,
   children,
 }) {
@@ -304,6 +307,8 @@ export default function HomepageAssembly({
   return (
     <AssemblyContext.Provider value={value}>
       {children}
+      <BrowseAssembly view={view} introBusy={active && busy}
+        enabled={browseEnabled && (!active || phase !== "idle") && query.get("intro") !== "0" && hashQuery.get("intro") !== "0"} />
       <div
         className="assembly-layer"
         ref={layer}

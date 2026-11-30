@@ -204,7 +204,7 @@
     flex: 1;
     min-height: 240px;
   }
-  .project-tile--tall .project-preview-landscape {
+  .project-tile--tall .project-preview:has(.project-preview-portrait) .project-preview-landscape {
     display: none;
   }
   .project-tile--tall .project-preview-portrait {
