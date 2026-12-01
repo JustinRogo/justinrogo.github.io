@@ -64,6 +64,9 @@ export function createAssemblyTimeline({
       3,
       Math.min(6, cursors.length),
     );
+    // Use Graphics in the fourth slot on phones so the photo has the same owner.
+    const roles = compact && count === 4 && cursors.length > 4 ? [0, 1, 2, 4] :
+      Array.from({ length: count }, (_, i) => i);
     duration = clamp(compact ? config.mobileDuration : config.duration, 1200, 6000);
     const total = duration / 1000;
     const point = (x, y) => ({
@@ -99,7 +102,7 @@ export function createAssemblyTimeline({
       timeline.to(grid, { opacity: intensity, duration: 0.18 }, 0);
       timeline.to(grid, { opacity: 0, duration: total * 0.18 }, total * 0.62);
       const busy = Array(count).fill(0);
-      const positions = entries.slice(0, count);
+      const positions = roles.map(role => entries[role]);
       cursors.forEach((cursor, i) => {
         delete cursor.dataset.target;
         delete cursor.dataset.flip;
@@ -108,10 +111,11 @@ export function createAssemblyTimeline({
       });
       gsap.set([...wireframes.values()], { opacity: 0 });
       for (const job of jobs) {
-        // Compact crews give content jobs to Details, keeping Layout on structural work.
-        const index = job.cursor < count ? job.cursor : Math.min(3, count - 1);
-        const cursor = cursors[index];
-        const guide = job.wireframe ? wireframes.get(job.id) : guides[index];
+        const assigned = roles.indexOf(job.cursor);
+        const index = assigned < 0 ? Math.min(3, count - 1) : assigned;
+        const role = roles[index];
+        const cursor = cursors[role];
+        const guide = job.wireframe ? wireframes.get(job.id) : guides[role];
         const rect = guide.querySelector("rect");
         const handles = guide.querySelector("path");
         const click = cursor.querySelector(".agent-click");
@@ -256,7 +260,8 @@ export function createAssemblyTimeline({
           positions[index] = anchor;
         }
       }
-      cursors.slice(0, count).forEach((cursor, i) => {
+      roles.forEach((role, i) => {
+        const cursor = cursors[role];
         const at =
           i === 0
             ? Math.max(total * 0.38, busy[i] + total * 0.025)

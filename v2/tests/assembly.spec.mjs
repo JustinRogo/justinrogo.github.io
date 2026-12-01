@@ -41,6 +41,7 @@ test.beforeEach(async ({ page }) => {
           b = target.getBoundingClientRect();
         window.__assemblyArrivals.push({
           id,
+          role: cursor.querySelector(".agent-label")?.textContent,
           x: c.x,
           y: c.y,
           left: Math.max(8, b.left),
@@ -128,7 +129,7 @@ test("desktop and phone assemble the original nodes at measured coordinates and 
     await page.clock.runFor(1250);
     await expect(layer(page)).toHaveAttribute("data-assembly-stage", "layout");
     expect(
-      await page
+      await layer(page)
         .locator(".agent-cursor")
         .evaluateAll((nodes) =>
           nodes
@@ -229,6 +230,7 @@ test("desktop and phone assemble the original nodes at measured coordinates and 
     expect(result.arrivals.some((arrival) => arrival.id === "hero-title")).toBe(
       true,
     );
+    expect(result.arrivals.some((arrival) => arrival.id === "portrait" && arrival.role === "Graphics")).toBe(true);
     for (const arrival of result.arrivals) {
       expect(arrival.x, arrival.id).toBeGreaterThanOrEqual(arrival.left - 30);
       expect(arrival.x, arrival.id).toBeLessThanOrEqual(arrival.right + 30);
@@ -348,7 +350,7 @@ for (const width of [1440, 375]) {
     await expect(layer(page)).toHaveAttribute("data-assembly-state", "assembling");
     await page.waitForTimeout(1000);
     await expect(layer(page)).toHaveAttribute("data-assembly-state", "assembling");
-    await expect(page.locator(".agent-cursor").first()).toBeVisible();
+    await expect(layer(page).locator(".agent-cursor").first()).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(layer(page)).toHaveAttribute("data-assembly-state", "complete");
     for (const visit of [() => page.reload(), () => page.goto("/v2/?returning=1#/home")]) {

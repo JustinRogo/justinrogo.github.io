@@ -35,7 +35,7 @@ function frameArea(bounds) {
   return { left: 1, top: 1, right: Math.max(1, bounds.width - 1), bottom: Math.max(1, bounds.height - 1) };
 }
 
-export function dragFrame(node, mark, box, corner, { align, startPreview }) {
+export function dragFrame(node, mark, box, corner, { align }) {
   const frame = mark.querySelector(".browse-frame");
   const click = mark.querySelector(".browse-press");
   const guide = mark.querySelector(".browse-align");
@@ -51,9 +51,8 @@ export function dragFrame(node, mark, box, corner, { align, startPreview }) {
     return bounds.width && Math.abs(bounds[edge] - box[edge]) < 2;
   });
   const snapAt = dragDuration - (sibling ? 140 : 0);
-  let preview;
   return {
-    get duration() { return dragDuration + Math.max(fadeDuration, preview?.duration ?? 0); },
+    duration: dragDuration + fadeDuration,
     origin: bounds => dragOrigin(frameArea(bounds), startCorner),
     draw(elapsed, bounds) {
       const area = frameArea(bounds);
@@ -73,14 +72,11 @@ export function dragFrame(node, mark, box, corner, { align, startPreview }) {
       const opacity = 1 - (1 - fade) ** 2;
       frame.style.opacity = String(1 - opacity);
       if (elapsed >= dragDuration) {
-        if (node.dataset.browseBuilding === "drawing") preview = startPreview?.();
         node.dataset.browseBuilding = "revealing";
         node.style.setProperty("--browse-panel-opacity", opacity);
-        preview?.draw(elapsed - dragDuration, bounds);
       }
     },
     finish() {
-      preview?.finish();
       guide.style.opacity = "0";
       delete node.dataset.browseBuilding;
       node.style.removeProperty("--browse-panel-opacity");
@@ -88,75 +84,83 @@ export function dragFrame(node, mark, box, corner, { align, startPreview }) {
   };
 }
 
-export function placePreview(node, mark, parked) {
-  const image = [...node.querySelectorAll(".project-preview img")].find(img =>
-    img.complete && img.naturalWidth && img.getClientRects().length);
-  if (!image) return null;
-  const initial = image.getBoundingClientRect();
-  if (initial.top >= innerHeight || initial.bottom <= 0) return null;
-  const project = mark.querySelector(".browse-project-mark");
-  const thumbnail = document.createElement("img");
-  const pulse = project.querySelector(".agent-click");
-  const style = getComputedStyle(image);
-  Object.assign(thumbnail.style, {
+export function placeGraphic(graphic, cursor, parked) {
+  const images = [...graphic.querySelectorAll("img")].filter(image => image.getClientRects().length);
+  if (images.some(image => !image.complete || !image.naturalWidth)) return null;
+  const screenshot = graphic.dataset.browseGraphic === "screenshot";
+  const target = screenshot ? images[0] : graphic;
+  if (!target) return null;
+  const initial = target.getBoundingClientRect();
+  if (!initial.width || !initial.height || initial.top >= innerHeight || initial.bottom <= 0) return null;
+  const pulse = cursor.querySelector(".agent-click");
+  const payload = document.createElement("div");
+  payload.className = "browse-graphic-payload";
+  Object.assign(payload.style, {
     width: `${initial.width}px`, height: `${initial.height}px`,
-    objectFit: style.objectFit, objectPosition: style.objectPosition,
-    borderRadius: getComputedStyle(image.parentElement).borderRadius,
   });
-  thumbnail.alt = "";
-  thumbnail.src = image.currentSrc;
-  project.append(thumbnail);
-  image.dataset.browsePreviewImage = "";
-  mark.dataset.browsePreview = "";
-  project.hidden = false;
+  const copy = target.cloneNode(true);
+  copy.removeAttribute("data-browse-graphic");
+  Object.assign(copy.style, { width: "100%", height: "100%", maxWidth: "none", margin: "0" });
+  if (screenshot) {
+    const style = getComputedStyle(target);
+    Object.assign(copy.style, {
+      objectFit: style.objectFit, objectPosition: style.objectPosition, filter: style.filter,
+      borderRadius: getComputedStyle(graphic).borderRadius,
+    });
+    copy.removeAttribute("srcset");
+    copy.removeAttribute("sizes");
+    copy.loading = "eager";
+    copy.src = target.currentSrc;
+  }
+  payload.append(copy);
+  cursor.append(payload);
+  target.dataset.browseGraphicInFlight = "";
+  cursor.hidden = false;
   const deploy = parked ? 230 : 0;
   const travel = 320;
   const settle = 110;
   const duration = deploy + travel + settle;
   function reveal() {
-    delete image.dataset.browsePreviewImage;
-    thumbnail.hidden = true;
+    delete target.dataset.browseGraphicInFlight;
+    payload.hidden = true;
   }
   return {
     duration,
-    draw(elapsed, bounds) {
-      const imageBox = image.getBoundingClientRect();
-      if (Math.abs(imageBox.width - initial.width) > 1 || Math.abs(imageBox.height - initial.height) > 1) {
-        reveal();
-        project.hidden = true;
-        return;
-      }
+    draw(elapsed) {
+      const box = target.getBoundingClientRect();
+      if (box.bottom <= 0 || box.top >= innerHeight ||
+          Math.abs(box.width - initial.width) > 1 || Math.abs(box.height - initial.height) > 1) return false;
       const carrying = elapsed - deploy;
       const remaining = (1 - clamp(carrying / travel, 0, 1)) ** 2;
       const scale = 1 - (1 - Math.min(.52, 116 / initial.width)) * remaining;
-      const x = imageBox.left - bounds.left + 30 * remaining;
-      const y = imageBox.top - bounds.top - 28 * remaining;
-      thumbnail.style.transform = `translate3d(${x}px,${y}px,0) scale(${scale})`;
-      const tipX = x + imageBox.width * scale - 4;
-      const tipY = y + imageBox.height * scale - 4;
+      const x = box.left + 30 * remaining;
+      const y = box.top - 28 * remaining;
+      payload.style.transform = `translate3d(${x}px,${y}px,0) scale(${scale})`;
+      const tipX = x + box.width * scale - 4;
+      const tipY = y + box.height * scale - 4;
       if (carrying < 0) {
-        thumbnail.hidden = true;
+        payload.hidden = true;
         const left = (-carrying / deploy) ** 2;
-        const cursorX = tipX + (parked.x - bounds.left - tipX) * left;
-        const cursorY = tipY + (parked.y - bounds.top - tipY) * left;
-        moveTip(project, cursorX, cursorY, bounds.left + cursorX);
-        return;
+        const cursorX = tipX + (parked.x - tipX) * left;
+        const cursorY = tipY + (parked.y - tipY) * left;
+        moveTip(cursor, cursorX, cursorY, cursorX);
+        return true;
       }
-      if (carrying < travel) thumbnail.hidden = false;
-      moveTip(project, tipX, tipY, bounds.left + tipX);
+      if (carrying < travel) payload.hidden = false;
+      moveTip(cursor, tipX, tipY, tipX);
       if (carrying >= travel) {
         reveal();
         const release = clamp((carrying - travel) / settle, 0, 1);
         pulse.style.opacity = String(1 - release);
         pulse.style.transform = `scale(${.75 + release})`;
       }
+      return true;
     },
     finish() {
       reveal();
-      project.hidden = true;
-      thumbnail.remove();
+      cursor.hidden = true;
+      payload.remove();
       pulse.style.opacity = "0";
-      delete mark.dataset.browsePreview;
     },
   };
 }

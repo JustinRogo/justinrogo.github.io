@@ -21,7 +21,7 @@ export function ProjectPreview({
   const [previewFailed, setPreviewFailed] = useState(false);
   const preview = previewPath(project);
   return (
-    <div className={`project-preview ${className}`.trim()}>
+    <div className={`project-preview ${className}`.trim()} data-browse-graphic="screenshot">
       {previewFailed ? (
         <span className="project-preview-fallback">{project.title}</span>
       ) : (

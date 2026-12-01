@@ -20,7 +20,7 @@ const BOARD_ORDER = ["executing", "influencing", "relationship", "thinking"];
 export function StrengthDomainBar() {
   const label = `Rank-weighted CliftonStrengths domain balance: ${domainOverview.map(({ name, percentage }) => `${name} ${percentage}%`).join(", ")}`;
   return (
-    <div className="strength-domain-bar" role="img" aria-label={label}>
+    <div className="strength-domain-bar" role="img" aria-label={label} data-browse-graphic="illustration">
       {domainOverview.map(({ id, name, weight, percentage }) => (
         <span
           key={id}
@@ -199,6 +199,7 @@ function MiniStrengthHelix() {
       className="strength-helix-mini"
       viewBox={`0 0 ${MINI_HELIX_WIDTH} ${MINI_HELIX_HEIGHT}`}
       role="img"
+      data-browse-graphic="illustration"
       aria-label="Strengths strand: all 34 themes in rank order, colored by domain."
     >
       {miniHelix.outline.map((points) => (

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import AgentCursor from "./AgentCursor.jsx";
 import { parkCrew } from "./CrewParking.jsx";
 import { assemblyConfig } from "./assemblyConfig.js";
-import { carryLink, connectAction, dragFrame, moveTip, placePreview, placeText, visibleAction } from "./browseDrawing.js";
+import { carryLink, connectAction, dragFrame, moveTip, placeGraphic, placeText, visibleAction } from "./browseDrawing.js";
 import "./assembly.css";
 
 // Observe reading units, leaving the controls and the internals of each widget alone.
@@ -22,7 +22,8 @@ const candidates = targets + ", " + copy;
 const preferredAction = "[data-browse-action]";
 const navigationLinks = "a.button[href], a.text-link[href], .button-row a[href]";
 const browseActions = navigationLinks + ", button.button:not([type='submit'])";
-const observedTargets = candidates + ", " + navigationLinks;
+const graphicTargets = "[data-browse-graphic]";
+const observedTargets = candidates + ", " + navigationLinks + ", " + graphicTargets;
 const cursorRoles = [0, 2, 0, 2]; // Two Layout cursors and two Content cursors.
 const dragCorners = [
   { fromRight: false, fromBottom: false },
@@ -45,6 +46,7 @@ function cursorFlight(from, to, handoff) {
 export default function BrowseAssembly({ view, enabled, introBusy = false }) {
   const seen = useRef(new WeakSet());
   const carried = useRef(new WeakSet());
+  const seenGraphics = useRef(new WeakSet());
   const layer = useRef(null);
   const nextCorner = useRef({ frame: 0, text: 0 });
 
@@ -58,6 +60,9 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
         const box = node.getBoundingClientRect();
         if (box.width && box.bottom > 0 && box.top < innerHeight) seen.current.add(node);
       });
+      root.querySelectorAll(graphicTargets).forEach(node => {
+        if (inView(node.getBoundingClientRect())) seenGraphics.current.add(node);
+      });
       return;
     }
 
@@ -67,15 +72,18 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
     const framers = crew.filter(lane => lane.start === dragFrame);
     const writers = crew.filter(lane => lane.start === placeText);
     const connector = layer.current.querySelector(".browse-connect-mark");
+    const graphicMark = layer.current.querySelector(".browse-graphic-mark");
     const navigation = document.querySelector(".primary-nav");
     const parking = parkCrew(navigation?.closest(".sidebar"));
     const connected = new WeakSet();
     const wiredPages = new WeakMap();
     const sources = new Map(Array.from(navigation?.querySelectorAll("a[href]") ?? [], link => [link.href, link]));
     const linkQueue = new Set();
+    const graphicQueue = new Set();
+    const placedGraphics = new WeakMap();
     let frame = 0;
     let handoff = null;
-    let projectPlaced = false;
+    let graphicJob = null;
     let connection = null;
     let scrolled = false;
     const pageOf = node => node.closest("[data-view]") || root;
@@ -88,10 +96,36 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
         if (!lane.job) continue;
         working.add(lane.role);
         if (lane.mark.hasAttribute("data-browse-pass")) working.add(3);
-        if (lane.mark.hasAttribute("data-browse-preview")) working.add(4);
       }
+      if (graphicJob) working.add(4);
       if (connection) working.add(5);
       parking.sync(working);
+    }
+
+    function startGraphic() {
+      for (const graphic of graphicQueue) {
+        const page = pageOf(graphic);
+        const placed = placedGraphics.get(page) ?? new Set();
+        const kind = graphic.dataset.browseGraphic;
+        if (!root.contains(graphic) || placed.has(kind)) {
+          graphicQueue.delete(graphic);
+          continue;
+        }
+        if (graphic.closest('[data-browse-building="drawing"]')) continue;
+        const drawing = placeGraphic(graphic, graphicMark, parkedPoint(4));
+        if (!drawing) continue;
+        graphicQueue.delete(graphic);
+        seenGraphics.current.add(graphic);
+        placed.add(kind);
+        placedGraphics.set(page, placed);
+        graphicJob = { graphic, drawing, start: null };
+        return;
+      }
+    }
+
+    function stopGraphic() {
+      graphicJob?.drawing.finish();
+      graphicJob = null;
     }
 
     function startNavigationConnection() {
@@ -175,12 +209,6 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
           handoff: Boolean(handoffTip),
           styleStart: () => parkedPoint(3),
           onStyled: isWriter && node.matches(titles) ? origin => startConnection(node, origin) : undefined,
-          startPreview: node.matches(".project-tile") ? () => {
-            if (projectPlaced) return null;
-            const preview = placePreview(node, lane.mark, parkedPoint(4));
-            projectPlaced = Boolean(preview);
-            return preview;
-          } : undefined,
         });
         if (!drawing) continue;
         nextCorner.current[role] = (corner + 1) % dragCorners.length;
@@ -206,7 +234,9 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
           finish(lane);
         }
         stopConnection();
+        stopGraphic();
         linkQueue.clear();
+        graphicQueue.clear();
         updateParking();
         return;
       }
@@ -258,8 +288,18 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
           startNavigationConnection();
         }
       }
+      if (!graphicJob) startGraphic();
+      if (graphicJob) {
+        graphicJob.start ??= now;
+        const { drawing, start } = graphicJob;
+        const elapsed = now - start;
+        if (elapsed >= drawing.duration || !drawing.draw(elapsed)) {
+          stopGraphic();
+          startGraphic();
+        }
+      }
       updateParking();
-      if (connection || crew.some(lane => lane.job || lane.pending.size)) frame = requestAnimationFrame(tick);
+      if (connection || graphicJob || crew.some(lane => lane.job || lane.pending.size)) frame = requestAnimationFrame(tick);
     }
 
     const observer = new IntersectionObserver(entries => {
@@ -267,6 +307,10 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
         if (target.matches(navigationLinks) && sources.has(target.href)) {
           if (isIntersecting && !carried.current.has(target)) linkQueue.add(target);
           else linkQueue.delete(target);
+        }
+        if (target.matches(graphicTargets)) {
+          if (isIntersecting && !seenGraphics.current.has(target)) graphicQueue.add(target);
+          else graphicQueue.delete(target);
         }
         if (!target.matches(candidates) || !target.closest(targets)) continue;
         const isCopy = !target.matches(targets);
@@ -304,13 +348,14 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
         }
         lane.pending.add(target);
       }
-      if (!frame && (linkQueue.size || crew.some(lane => lane.pending.size))) frame = requestAnimationFrame(tick);
+      if (!frame && (linkQueue.size || graphicQueue.size || crew.some(lane => lane.pending.size))) frame = requestAnimationFrame(tick);
     });
 
     function observe(node) {
       if (node.closest('dialog, [aria-hidden="true"], .sr-only')) return;
       const matchingLink = node.matches(navigationLinks) && sources.has(node.href) && !carried.current.has(node);
-      if (matchingLink || (!seen.current.has(node) && node.matches(candidates) && node.closest(targets))) {
+      const graphic = node.matches(graphicTargets) && !seenGraphics.current.has(node);
+      if (matchingLink || graphic || (!seen.current.has(node) && node.matches(candidates) && node.closest(targets))) {
         observer.observe(node);
       }
     }
@@ -322,6 +367,7 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
           observer.unobserve(node);
           node.querySelectorAll(observedTargets).forEach(el => observer.unobserve(el));
           for (const link of linkQueue) if (node.contains(link)) linkQueue.delete(link);
+          for (const graphic of graphicQueue) if (node.contains(graphic)) graphicQueue.delete(graphic);
         }
         for (const node of record.addedNodes) {
           if (node.nodeType !== 1) continue;
@@ -334,6 +380,15 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
 
     const restoreInteraction = event => {
       if (connection?.action.contains(event.target) || connection?.source?.contains(event.target)) stopConnection();
+      const touchedGraphic = graphic => graphic.contains(event.target) ||
+        graphic.closest("a[href]")?.contains(event.target);
+      if (graphicJob && touchedGraphic(graphicJob.graphic)) stopGraphic();
+      for (const graphic of graphicQueue) {
+        if (touchedGraphic(graphic)) {
+          graphicQueue.delete(graphic);
+          seenGraphics.current.add(graphic);
+        }
+      }
       for (const link of linkQueue) {
         if (link.contains(event.target)) {
           linkQueue.delete(link);
@@ -354,10 +409,14 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
     };
     const checkLinksOnScroll = () => {
       scrolled = true;
-      if (linkQueue.size && !frame) frame = requestAnimationFrame(tick);
+      if (!frame && (linkQueue.size || graphicQueue.size)) frame = requestAnimationFrame(tick);
+    };
+    const checkLoadedGraphic = () => {
+      if (!frame && graphicQueue.size) frame = requestAnimationFrame(tick);
     };
     root.addEventListener("focusin", restoreInteraction);
     root.addEventListener("pointerdown", restoreInteraction, true);
+    root.addEventListener("load", checkLoadedGraphic, true);
     navigation?.addEventListener("focusin", restoreInteraction);
     navigation?.addEventListener("pointerdown", restoreInteraction, true);
     window.addEventListener("scroll", checkLinksOnScroll, { passive: true });
@@ -367,10 +426,12 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
       observer.disconnect();
       root.removeEventListener("focusin", restoreInteraction);
       root.removeEventListener("pointerdown", restoreInteraction, true);
+      root.removeEventListener("load", checkLoadedGraphic, true);
       navigation?.removeEventListener("focusin", restoreInteraction);
       navigation?.removeEventListener("pointerdown", restoreInteraction, true);
       window.removeEventListener("scroll", checkLinksOnScroll);
       stopConnection();
+      stopGraphic();
       for (const lane of crew) for (const node of lane.pending) release(lane, node);
       crew.forEach(finish);
       parking?.finish();
@@ -388,11 +449,7 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
             <circle className="browse-press" r="0" />
             {role === 0 && <line className="browse-align" />}
           </svg>
-          {role === 0 ? (
-            <div className="browse-project-mark" hidden style={{ color: assemblyConfig.colors[4] }}>
-              <AgentCursor color={assemblyConfig.colors[4]} label={assemblyConfig.labels[4]} />
-            </div>
-          ) : (
+          {role !== 0 && (
             <>
               <div className="browse-plain" />
               <div className="browse-format-mark" style={{ color: assemblyConfig.colors[3] }}>
@@ -402,6 +459,9 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
           )}
         </div>
       ))}
+      <div className="browse-graphic-mark" hidden style={{ color: assemblyConfig.colors[4] }}>
+        <AgentCursor color={assemblyConfig.colors[4]} label={assemblyConfig.labels[4]} />
+      </div>
       <div className="browse-connect-mark" hidden style={{ color: assemblyConfig.colors[5] }}>
         <AgentCursor color={assemblyConfig.colors[5]} label={assemblyConfig.labels[5]} />
         <svg className="browse-outline" width="1" height="1">

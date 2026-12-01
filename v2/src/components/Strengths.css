@@ -1,24 +1,23 @@
 /* Original CliftonStrengths domain colors; scoped to this feature, not the site palette. */
-.strengths,
-.strengths-preview {
+:is(.strengths, .strengths-preview, .strength-domain-bar, .strength-helix-mini) {
   --strength-thinking: #10b981;
   --strength-relationship: #0066ff;
   --strength-executing: #7c3aed; /* taste-skill-ignore: preserve the requested Executing domain color. */
   --strength-influencing: #ff7e5f;
 }
-:is(.strengths, .strengths-preview) [data-domain="thinking"] {
+:is(.strengths, .strengths-preview, .strength-domain-bar, .strength-helix-mini) [data-domain="thinking"] {
   --strength-color: var(--strength-thinking);
   --strength-badge-ink: #071528;
 }
-:is(.strengths, .strengths-preview) [data-domain="relationship"] {
+:is(.strengths, .strengths-preview, .strength-domain-bar, .strength-helix-mini) [data-domain="relationship"] {
   --strength-color: var(--strength-relationship);
   --strength-badge-ink: #fff;
 }
-:is(.strengths, .strengths-preview) [data-domain="executing"] {
+:is(.strengths, .strengths-preview, .strength-domain-bar, .strength-helix-mini) [data-domain="executing"] {
   --strength-color: var(--strength-executing);
   --strength-badge-ink: #fff;
 }
-:is(.strengths, .strengths-preview) [data-domain="influencing"] {
+:is(.strengths, .strengths-preview, .strength-domain-bar, .strength-helix-mini) [data-domain="influencing"] {
   --strength-color: var(--strength-influencing);
   --strength-badge-ink: #071528;
 }

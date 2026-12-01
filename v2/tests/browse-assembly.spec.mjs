@@ -22,6 +22,7 @@ test("two visible sections build together and their text starts as the panels fa
   await page.clock.install();
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 2000));
   await page.goto("/#/about");
+  await page.addStyleTag({ content: ".view-about { animation: none; }" });
   await expect(page.locator(".about-interests")).toBeVisible();
   await expect(page.locator(".about-intro, .about-interests").and(page.locator('[data-browse-building="drawing"]'))).toHaveCount(2);
   const snapshot = () => page.evaluate(() =>
@@ -260,7 +261,7 @@ test("the desktop crew parks between jobs and Layout deploys from the sidebar af
   await page.goto("/#/about");
   const parking = page.locator(".sidebar-crew");
   await expect(parking).toHaveAttribute("data-crew-ready", "");
-  await expect(parking.locator(".agent-label")).toHaveText(["Layout", "Content", "Style", "Projects", "Connect"]);
+  await expect(parking.locator(".agent-label")).toHaveText(["Layout", "Content", "Style", "Graphics", "Connect"]);
   await page.clock.runFor(6400);
   await expect(parking.locator("[data-away]")).toHaveCount(0);
   const space = await parking.evaluate(node => {
@@ -316,7 +317,7 @@ test("the crew leaves navigation room on short, collapsed, and phone layouts", a
   await expect(parking).toBeHidden();
 });
 
-test("Projects carries a loaded thumbnail and gives it back on motion preference changes", async ({ page }) => {
+test("Graphics carries a loaded screenshot and gives it back on motion preference changes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.install();
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
@@ -325,22 +326,52 @@ test("Projects carries a loaded thumbnail and gives it back on motion preference
   await expect(firstTile).toBeVisible();
   await firstTile.evaluate(node => node.scrollIntoView({ block: "center", behavior: "instant" }));
   await expect.poll(() => firstTile.locator(".project-preview img").first().evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
-  const project = page.locator('.browse-project-mark:not([hidden])');
-  for (let frame = 0; frame < 95 && !await project.count(); frame++) await page.clock.runFor(24);
-  await expect(project).toHaveCount(1);
-  const real = page.locator("[data-browse-preview-image]");
+  const graphics = page.locator('.browse-graphic-mark:not([hidden])');
+  for (let frame = 0; frame < 95 && !await graphics.count(); frame++) await page.clock.runFor(24);
+  await expect(graphics.locator(".agent-label")).toHaveText("Graphics");
+  const real = page.locator("[data-browse-graphic-in-flight]");
   await expect(real).toHaveCount(1);
   const src = await real.evaluate(img => img.currentSrc);
-  const carried = project.locator("img");
+  const carried = graphics.locator("img");
   await expect(carried).toHaveAttribute("src", src);
   const pickedUp = await carried.boundingBox();
   await page.clock.runFor(120);
   const moved = await carried.boundingBox();
   expect(moved.width).toBeGreaterThan(pickedUp.width);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(project).toHaveCount(0);
+  await expect(graphics).toHaveCount(0);
   await expect(real).toHaveCount(0);
   await expect(firstTile.locator(".project-preview img").first()).toHaveCSS("mask-image", "none");
+});
+
+test("Graphics places the About portrait and CliftonStrengths graphic", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.clock.install();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.goto("/#/about");
+  const portrait = page.locator("#main .about-portrait .portrait-photo");
+  const illustration = page.locator("#main .strength-domain-bar");
+  const carried = page.locator(".browse-graphic-payload:not([hidden])");
+  await expect.poll(() => portrait.locator("img").first().evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  const originalPortrait = await portrait.boundingBox();
+  for (let frame = 0; frame < 80 && !await carried.count(); frame++) await page.clock.runFor(24);
+  await expect(carried.locator("img")).toHaveAttribute("src", "/v2/assets/justin.webp");
+  await expect(portrait).toHaveAttribute("data-browse-graphic-in-flight", "");
+  const during = await portrait.boundingBox();
+  expect(during.width).toBeCloseTo(originalPortrait.width);
+  expect(during.height).toBeCloseTo(originalPortrait.height);
+  await page.clock.runFor(3000);
+  await expect(portrait).not.toHaveAttribute("data-browse-graphic-in-flight");
+
+  await illustration.evaluate(node => node.scrollIntoView({ block: "center", behavior: "instant" }));
+  for (let frame = 0; frame < 95 && !await carried.count(); frame++) await page.clock.runFor(24);
+  await expect(carried.locator(".strength-domain-bar > span")).toHaveCount(4);
+  const color = await illustration.locator("span").first().evaluate(segment => getComputedStyle(segment).backgroundColor);
+  await expect(carried.locator(".strength-domain-bar > span").first()).toHaveCSS("background-color", color);
+  await expect(illustration).toHaveAttribute("data-browse-graphic-in-flight", "");
+  await page.clock.runFor(1200);
+  await expect(carried).toHaveCount(0);
+  await expect(illustration).toHaveCSS("mask-image", "none");
 });
 
 for (const route of ["about", "projects"]) {

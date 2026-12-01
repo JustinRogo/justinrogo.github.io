@@ -21,12 +21,12 @@ export default function ProfilePortrait({ className = "", orbits = false, wreath
       {style === "riso" ? (
         // A two-colour print: a cobalt plate for the shadows and a pink plate,
         // slightly off register, for the midtones.
-        <div className="portrait-photo riso-photo">
+        <div className="portrait-photo riso-photo" data-browse-graphic="portrait">
           <span className="riso-plate riso-plate-blue">{photo(profile.name)}</span>
           <span className="riso-plate riso-plate-pink" aria-hidden="true">{photo("")}</span>
         </div>
       ) : (
-        <div className="portrait-photo">{photo(profile.name)}</div>
+        <div className="portrait-photo" data-browse-graphic="portrait">{photo(profile.name)}</div>
       )}
     </div>
   );

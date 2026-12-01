@@ -66,7 +66,7 @@ aside.sidebar > .sidebar-crew { position: absolute; }
   .sidebar-crew { display: none; }
 }
 :root[data-sidebar="compact"] .sidebar-crew, :root[data-calm="true"] .sidebar-crew { display: none; }
-.browse-mark, .browse-outline, .browse-format-mark, .browse-project-mark, .browse-project-mark img, .browse-connect-mark,
+.browse-mark, .browse-outline, .browse-format-mark, .browse-graphic-mark, .browse-graphic-payload, .browse-connect-mark,
 .browse-plain, .browse-plain span {
   position: absolute;
   inset: 0 auto auto 0;
@@ -89,9 +89,8 @@ aside.sidebar > .sidebar-crew { position: absolute; }
   opacity: var(--browse-content-opacity, 0);
 }
 .browse-mark[data-browse-pass="applied"] .browse-plain { visibility: hidden; }
-.browse-mark[data-browse-preview] > .agent-cursor { visibility: hidden; }
-.browse-project-mark img { max-width: none; transform-origin: top left; outline: 1px solid currentColor; }
-.browse-project-mark .agent-cursor, .browse-connect-mark .agent-cursor { z-index: 1; }
+.browse-graphic-payload { transform-origin: top left; }
+.browse-graphic-mark .agent-cursor, .browse-connect-mark .agent-cursor { z-index: 1; }
 .browse-wire, .browse-source-pulse, .browse-action-pulse { fill: none; stroke: var(--browse-wire-color, currentColor); stroke-width: 1.5px; }
 :root[data-theme="light"] .browse-connect-mark {
   --browse-wire-color: color-mix(in srgb, currentColor 47%, var(--ink));
@@ -123,23 +122,23 @@ aside.sidebar > .sidebar-crew { position: absolute; }
 }
 .browse-plain span { transform-origin: left center; }
 .browse-mark > .agent-cursor, .browse-format-mark { z-index: 1; }
-.browse-mark .agent-cursor, .browse-connect-mark .agent-cursor {
+.browse-mark .agent-cursor, .browse-connect-mark .agent-cursor, .browse-graphic-mark .agent-cursor {
   transform: translate(var(--tip-x), var(--tip-y)) scale(.78);
   transform-origin: top left;
   opacity: 1;
 }
 #main [data-browse-building]:not(:focus-within) { opacity: var(--browse-panel-opacity, 0); }
 /* Stage the ink without shifting the page or changing pointer hit regions. */
-:is([data-browse-placing], [data-browse-queued], [data-browse-plain], [data-browse-preview-image]) {
+:is([data-browse-placing], [data-browse-queued], [data-browse-plain], [data-browse-graphic-in-flight]) {
   mask-image: linear-gradient(transparent, transparent);
 }
 :root[data-calm="true"] .browse-assembly { display: none; }
 :root[data-calm="true"] #main [data-browse-building] { --browse-panel-opacity: 1 !important; }
-:root[data-calm="true"] :is([data-browse-placing], [data-browse-queued], [data-browse-plain], [data-browse-preview-image]) { mask-image: none; }
+:root[data-calm="true"] :is([data-browse-placing], [data-browse-queued], [data-browse-plain], [data-browse-graphic-in-flight]) { mask-image: none; }
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
   .browse-assembly { display: none; }
   #main [data-browse-building] { --browse-panel-opacity: 1 !important; }
-  :is([data-browse-placing], [data-browse-queued], [data-browse-plain], [data-browse-preview-image]) { mask-image: none !important; }
+  :is([data-browse-placing], [data-browse-queued], [data-browse-plain], [data-browse-graphic-in-flight]) { mask-image: none !important; }
 }
 .assembly-guide {
   position: absolute;

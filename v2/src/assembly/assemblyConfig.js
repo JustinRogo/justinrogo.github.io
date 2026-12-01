@@ -10,7 +10,7 @@ export const assemblyConfig = Object.freeze({
   oncePerLoad: true,
   oncePerBrowser: true,
   colors: ["#ff9d5c", "#6bafff", "#5de1c5", "#bf9aff", "#ff90bc", "#ead777"],
-  labels: ["Layout", "Theme", "Content", "Details", "Projects", "Connect"],
+  labels: ["Layout", "Theme", "Content", "Details", "Graphics", "Connect"],
 });
 
 // Layout's measured outlines persist until the real surface is filled in.
@@ -29,7 +29,7 @@ export const assemblyTasks = [
   { id: "navigation", cursor: 3, at: 0.42, duration: 0.08, effect: "links" },
   { id: "hero-frame", cursor: 1, at: 0.47, duration: 0.08, effect: "surface" },
   { id: "hero-title", cursor: 2, at: 0.49, duration: 0.1, effect: "text" },
-  { id: "portrait", cursor: 3, at: 0.56, duration: 0.06, effect: "place" },
+  { id: "portrait", cursor: 4, at: 0.56, duration: 0.06, effect: "place" },
   { id: "topbar", cursor: 1, at: 0.6, duration: 0.04, effect: "surface" },
   { id: "hero-role", cursor: 2, at: 0.63, duration: 0.05, effect: "text" },
   { id: "help", cursor: 2, at: 0.61, duration: 0.02, effect: "place" },

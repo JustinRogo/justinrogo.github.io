@@ -36,7 +36,7 @@ Edit `src/assembly/assemblyConfig.js`:
 | `oncePerLoad` | `true`; does not repeat when navigating back to Home; set false to repeat on Home activation |
 | `oncePerBrowser` | `true`; autoplay only on a browser's first visit; set false to repeat after every reload |
 
-The same file defines `layoutTasks` for the persistent structural guides and `assemblyTasks` for the real component reveals. Both specify target ID, cursor, effect, start fraction, and duration fraction. Anchors derive from the effect and the target's visible bounding box. A cursor's travel is scheduled around its previous job. Phones use their actual dock/layout measurements and four agents; content work goes to Details so Layout can keep its structural role. Offscreen targets stay ordinarily rendered. These outlines contain no mock content or replacement interface.
+The same file defines `layoutTasks` for the persistent structural guides and `assemblyTasks` for the real component reveals. Both specify target ID, cursor, effect, start fraction, and duration fraction. Anchors derive from the effect and the target's visible bounding box. A cursor's travel is scheduled around its previous job. The four-agent phone crew includes Graphics, which places the portrait on both desktop and phones. Offscreen targets stay ordinarily rendered. These outlines contain no mock content or replacement interface.
 
 To include another existing element, attach a slot and add a corresponding task:
 
