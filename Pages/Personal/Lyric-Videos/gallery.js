@@ -453,8 +453,26 @@ const dialog = document.querySelector(".screening");
 const player = dialog.querySelector("video");
 const status = document.querySelector("#playback-status");
 const media = new URL("./media/", import.meta.url);
+const sunoTracks = document.querySelector(".suno-tracks");
+const sunoPlayer = document.querySelector(".suno-player iframe");
+const sunoSongLink = document.querySelector(".suno-song-link");
+
+sunoTracks.addEventListener("click", event => {
+  const track = event.target.closest("a");
+  if (!track || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+  event.preventDefault();
+  if (track.hasAttribute("aria-current")) return;
+  sunoTracks.querySelector("[aria-current]").removeAttribute("aria-current");
+  track.setAttribute("aria-current", "true");
+  sunoPlayer.title = `Suno player for ${track.textContent}`;
+  sunoPlayer.src = track.href.replace("/song/", "/embed/");
+  sunoSongLink.href = track.href;
+});
 
 function openVideo(video) {
+  // Reload the Suno player to stop audio before the lyric video starts.
+  sunoPlayer.src = sunoPlayer.src;
   document.querySelector("#song-title").textContent = video.title;
   document.querySelector("#lyrics-text").textContent = lyrics[video.title] || "Lyrics haven’t been added yet.";
   status.hidden = true;
