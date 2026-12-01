@@ -1,54 +1,162 @@
 const clamp = (value, low, high) => Math.max(low, Math.min(value, high));
 
-function moveTip(mark, x, y, screenX) {
+export function moveTip(mark, x, y, screenX) {
   mark.style.setProperty("--tip-x", `${x}px`);
   mark.style.setProperty("--tip-y", `${y}px`);
   mark.firstElementChild.dataset.flip = String(screenX > innerWidth - 90);
 }
 
-function drawDrag(mark, frame, click, area, screenLeft, progress) {
+function dragOrigin(area, { fromRight, fromBottom }) {
+  return { x: fromRight ? area.right : area.left, y: fromBottom ? area.bottom : area.top };
+}
+
+function drawDrag(mark, frame, click, area, screenLeft, progress, corner, coverage = 1) {
   const drag = clamp((progress - 0.12) / 0.88, 0, 1);
-  const fraction = drag * drag * (3 - 2 * drag);
+  const fraction = drag * drag * (3 - 2 * drag) * coverage;
   const width = (area.right - area.left) * fraction;
   const height = (area.bottom - area.top) * fraction;
-  frame.setAttribute("x", area.left);
-  frame.setAttribute("y", area.top);
+  const { fromRight, fromBottom } = corner;
+  const { x: startX, y: startY } = dragOrigin(area, corner);
+  const x = fromRight ? startX - width : startX + width;
+  const y = fromBottom ? startY - height : startY + height;
+  frame.setAttribute("x", Math.min(startX, x));
+  frame.setAttribute("y", Math.min(startY, y));
   frame.setAttribute("width", width);
   frame.setAttribute("height", height);
   const pulse = Math.min(progress / 0.24, 1);
-  click.setAttribute("cx", area.left);
-  click.setAttribute("cy", area.top);
+  click.setAttribute("cx", startX);
+  click.setAttribute("cy", startY);
   click.setAttribute("r", 3 + 10 * pulse);
   click.style.opacity = String(1 - pulse);
-  const x = area.left + width;
-  moveTip(mark, x, area.top + height, screenLeft + x);
+  moveTip(mark, x, y, screenLeft + x);
 }
 
-export function dragFrame(node, mark, box) {
+function frameArea(bounds) {
+  return { left: 1, top: 1, right: Math.max(1, bounds.width - 1), bottom: Math.max(1, bounds.height - 1) };
+}
+
+export function dragFrame(node, mark, box, corner, { align, startPreview }) {
   const frame = mark.querySelector(".browse-frame");
   const click = mark.querySelector(".browse-press");
+  const guide = mark.querySelector(".browse-align");
+  // Start from the visible edge if the preferred one is outside the viewport.
+  const fromBottom = box.bottom - 1 < innerHeight && (corner.fromBottom || box.top + 1 < 0);
+  const startCorner = { fromRight: corner.fromRight, fromBottom };
   const dragDuration = clamp(Math.hypot(box.width, box.height) * 0.9, 640, 1050);
   const fadeDuration = 240;
-  const duration = dragDuration + fadeDuration;
+  const edge = corner.fromRight ? "left" : "right";
+  const sibling = [node.nextElementSibling, node.previousElementSibling].find(neighbor => {
+    if (!align || !neighbor) return false;
+    const bounds = neighbor.getBoundingClientRect();
+    return bounds.width && Math.abs(bounds[edge] - box[edge]) < 2;
+  });
+  const snapAt = dragDuration - (sibling ? 140 : 0);
+  let preview;
   return {
-    duration,
-    draw(progress, bounds) {
-      const elapsed = progress * duration;
-      const drawing = Math.min(elapsed / dragDuration, 1);
-      drawDrag(mark, frame, click, {
-        left: 1, top: 1, right: Math.max(1, bounds.width - 1), bottom: Math.max(1, bounds.height - 1),
-      }, bounds.left, drawing);
+    get duration() { return dragDuration + Math.max(fadeDuration, preview?.duration ?? 0); },
+    origin: bounds => dragOrigin(frameArea(bounds), startCorner),
+    draw(elapsed, bounds) {
+      const area = frameArea(bounds);
+      const drawing = Math.min(elapsed / snapAt, 1);
+      const snap = sibling ? clamp((elapsed - snapAt) / (dragDuration - snapAt), 0, 1) : 1;
+      const coverage = 1 - Math.min(.08, 14 / Math.max(bounds.width, bounds.height)) * (1 - snap) ** 2;
+      drawDrag(mark, frame, click, area, bounds.left, drawing, startCorner, coverage);
+      if (sibling && elapsed >= snapAt) {
+        const x = area[edge];
+        guide.setAttribute("x1", x);
+        guide.setAttribute("x2", x);
+        guide.setAttribute("y1", area.top - 8);
+        guide.setAttribute("y2", area.bottom + 8);
+        guide.style.opacity = String(elapsed < dragDuration ? 1 : Math.max(0, 1 - (elapsed - dragDuration) / 100));
+      }
       const fade = clamp((elapsed - dragDuration) / fadeDuration, 0, 1);
       const opacity = 1 - (1 - fade) ** 2;
       frame.style.opacity = String(1 - opacity);
-      if (drawing === 1) {
+      if (elapsed >= dragDuration) {
+        if (node.dataset.browseBuilding === "drawing") preview = startPreview?.();
         node.dataset.browseBuilding = "revealing";
         node.style.setProperty("--browse-panel-opacity", opacity);
+        preview?.draw(elapsed - dragDuration, bounds);
       }
     },
     finish() {
+      preview?.finish();
+      guide.style.opacity = "0";
       delete node.dataset.browseBuilding;
       node.style.removeProperty("--browse-panel-opacity");
+    },
+  };
+}
+
+export function placePreview(node, mark, parked) {
+  const image = [...node.querySelectorAll(".project-preview img")].find(img =>
+    img.complete && img.naturalWidth && img.getClientRects().length);
+  if (!image) return null;
+  const initial = image.getBoundingClientRect();
+  if (initial.top >= innerHeight || initial.bottom <= 0) return null;
+  const project = mark.querySelector(".browse-project-mark");
+  const thumbnail = document.createElement("img");
+  const pulse = project.querySelector(".agent-click");
+  const style = getComputedStyle(image);
+  Object.assign(thumbnail.style, {
+    width: `${initial.width}px`, height: `${initial.height}px`,
+    objectFit: style.objectFit, objectPosition: style.objectPosition,
+    borderRadius: getComputedStyle(image.parentElement).borderRadius,
+  });
+  thumbnail.alt = "";
+  thumbnail.src = image.currentSrc;
+  project.append(thumbnail);
+  image.dataset.browsePreviewImage = "";
+  mark.dataset.browsePreview = "";
+  project.hidden = false;
+  const deploy = parked ? 230 : 0;
+  const travel = 320;
+  const settle = 110;
+  const duration = deploy + travel + settle;
+  function reveal() {
+    delete image.dataset.browsePreviewImage;
+    thumbnail.hidden = true;
+  }
+  return {
+    duration,
+    draw(elapsed, bounds) {
+      const imageBox = image.getBoundingClientRect();
+      if (Math.abs(imageBox.width - initial.width) > 1 || Math.abs(imageBox.height - initial.height) > 1) {
+        reveal();
+        project.hidden = true;
+        return;
+      }
+      const carrying = elapsed - deploy;
+      const remaining = (1 - clamp(carrying / travel, 0, 1)) ** 2;
+      const scale = 1 - (1 - Math.min(.52, 116 / initial.width)) * remaining;
+      const x = imageBox.left - bounds.left + 30 * remaining;
+      const y = imageBox.top - bounds.top - 28 * remaining;
+      thumbnail.style.transform = `translate3d(${x}px,${y}px,0) scale(${scale})`;
+      const tipX = x + imageBox.width * scale - 4;
+      const tipY = y + imageBox.height * scale - 4;
+      if (carrying < 0) {
+        thumbnail.hidden = true;
+        const left = (-carrying / deploy) ** 2;
+        const cursorX = tipX + (parked.x - bounds.left - tipX) * left;
+        const cursorY = tipY + (parked.y - bounds.top - tipY) * left;
+        moveTip(project, cursorX, cursorY, bounds.left + cursorX);
+        return;
+      }
+      if (carrying < travel) thumbnail.hidden = false;
+      moveTip(project, tipX, tipY, bounds.left + tipX);
+      if (carrying >= travel) {
+        reveal();
+        const release = clamp((carrying - travel) / settle, 0, 1);
+        pulse.style.opacity = String(1 - release);
+        pulse.style.transform = `scale(${.75 + release})`;
+      }
+    },
+    finish() {
+      reveal();
+      project.hidden = true;
+      thumbnail.remove();
+      pulse.style.opacity = "0";
+      delete mark.dataset.browsePreview;
     },
   };
 }
@@ -130,7 +238,7 @@ function plainLines(lines, runs, box) {
   return copy;
 }
 
-export function placeText(node, mark, box) {
+export function placeText(node, mark, box, corner, { handoff, onStyled, styleStart }) {
   const { lines, runs, base, emphasis } = measureLines(node, box);
   const visible = lines.filter(line => box.top + line.bottom > 0 && box.top + line.top < innerHeight);
   if (!visible.length) return null;
@@ -158,6 +266,7 @@ export function placeText(node, mark, box) {
   const pulseDuration = 240;
   const duration = plain ? formatAt + approachDuration + pulseDuration : formatAt;
   let placed = false;
+  let styleDeparture;
   if (plain) {
     const text = plainLines(lines, runs, box);
     Object.assign(plain.style, {
@@ -179,11 +288,11 @@ export function placeText(node, mark, box) {
   node.dataset.browsePlacing = "";
   return {
     duration,
-    draw(progress, bounds) {
+    origin: () => dragOrigin(area, corner),
+    draw(elapsed, bounds) {
       // If the caption changes or a resize rewraps the text, hand back the live content.
       if (Math.abs(bounds.width - box.width) > 1 || Math.abs(bounds.height - box.height) > 1 ||
           node.textContent !== originalText) return false;
-      const elapsed = progress * duration;
       if (elapsed >= dragDuration && !placed) {
         placed = true;
         if (plain) {
@@ -198,34 +307,193 @@ export function placeText(node, mark, box) {
         delete node.dataset.browsePlacing;
       }
       if (plain && elapsed >= formatAt) {
+        styleDeparture ??= styleStart() ?? false;
         const sinceArrival = elapsed - formatAt - approachDuration;
         const approach = clamp((elapsed - formatAt) / approachDuration, 0, 1);
         const remaining = (1 - approach) ** 2;
-        const x = anchor.x + (rtl ? 30 : -30) * remaining;
-        const y = anchor.y + 25 * remaining;
+        const x = anchor.x + (styleDeparture ? styleDeparture.x - bounds.left - anchor.x : rtl ? 30 : -30) * remaining;
+        const y = anchor.y + (styleDeparture ? styleDeparture.y - bounds.top - anchor.y : 25) * remaining;
         const pulse = clamp(sinceArrival / pulseDuration, 0, 1);
         moveTip(formatter, x, y, bounds.left + x);
+        if (handoff) mark.style.setProperty("--browse-content-opacity", String(Math.max(0, 1 - approach * 1.55)));
         click.style.transform = `scale(${0.5 + 1.4 * pulse})`;
         click.style.opacity = sinceArrival < 0 ? "0" : String(1 - pulse);
         if (sinceArrival < 0) {
           mark.dataset.browsePass = "format";
         } else {
           mark.dataset.browsePass = "applied";
-          delete node.dataset.browsePlain;
+          if (node.hasAttribute("data-browse-plain")) {
+            delete node.dataset.browsePlain;
+            onStyled?.(anchor);
+          }
         }
         return;
       }
-      drawDrag(mark, frame, press, area, bounds.left, Math.min(1, elapsed / dragDuration));
+      drawDrag(mark, frame, press, area, bounds.left, Math.min(1, elapsed / dragDuration), corner);
       frame.style.opacity = String(1 - clamp((elapsed - dragDuration) / (formatAt - dragDuration), 0, 1));
     },
     finish() {
       delete node.dataset.browsePlacing;
       delete node.dataset.browsePlain;
       delete mark.dataset.browsePass;
+      mark.style.removeProperty("--browse-content-opacity");
       if (plain) {
         delete plain.dataset.browsePlacing;
         plain.replaceChildren();
       }
+    },
+  };
+}
+
+export function visibleAction(control) {
+  if (!control.isConnected || control.matches(":disabled") ||
+      control.closest('[hidden], [inert], [aria-hidden="true"], [aria-disabled="true"]')) return null;
+  const bounds = control.getBoundingClientRect();
+  const hit = document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+  return bounds.width && bounds.height && hit && control.contains(hit) ? bounds : null;
+}
+
+function outlineAction(outline, bounds, radius) {
+  outline.setAttribute("x", bounds.left - 2);
+  outline.setAttribute("y", bounds.top - 2);
+  outline.setAttribute("width", bounds.width + 4);
+  outline.setAttribute("height", bounds.height + 4);
+  outline.setAttribute("rx", Math.min(radius, Math.min(bounds.width, bounds.height) / 2) + 2);
+}
+
+export function connectAction(heading, action, mark, origin, parked) {
+  const wire = mark.querySelector(".browse-wire");
+  const pulse = mark.querySelector(".browse-action-pulse");
+  const wait = 70;
+  const approach = parked ? 260 : 210;
+  const trace = 180;
+  const settle = 370;
+  const radius = parseFloat(getComputedStyle(action).borderTopLeftRadius) || 0;
+  return {
+    action,
+    start: null,
+    draw(elapsed) {
+      if (elapsed < wait) return true;
+      if (elapsed >= wait + approach + trace + settle || !heading.isConnected) return false;
+      const headingBox = heading.getBoundingClientRect();
+      const actionBox = visibleAction(action);
+      if (!headingBox.width || !actionBox) return false;
+      const endY = actionBox.top + actionBox.height / 2;
+      const leftControl = document.elementFromPoint(actionBox.left - 28, endY)?.closest("a[href], button");
+      const fromRight = innerWidth - actionBox.right > 20 && (actionBox.left < 54 || leftControl);
+      const endX = fromRight ? actionBox.right + 2 : actionBox.left - 2;
+      const startX = clamp(endX + (fromRight ? 44 : -44), 8, innerWidth - 8);
+      const startY = Math.max(8, endY - 16);
+      const vertical = Math.max(0, endY - startY);
+      const horizontal = Math.abs(endX - startX);
+      const flightTime = elapsed - wait;
+      const progress = clamp((flightTime - approach) / trace, 0, 1);
+      const fade = clamp((flightTime - approach - trace) / settle, 0, 1);
+      let x, y;
+      if (flightTime < approach) {
+        const remaining = (1 - flightTime / approach) ** 2;
+        x = startX + ((parked?.x ?? headingBox.left + origin.x + 12) - startX) * remaining;
+        y = startY + ((parked?.y ?? headingBox.top + origin.y + 12) - startY) * remaining;
+      } else {
+        const distance = (vertical + horizontal) * progress;
+        x = startX + Math.sign(endX - startX) * Math.max(0, distance - vertical);
+        y = startY + Math.min(vertical, distance);
+      }
+      wire.setAttribute("d", `M ${startX} ${startY} V ${endY} H ${endX}`);
+      wire.style.strokeDashoffset = String(1 - progress);
+      outlineAction(pulse, actionBox, radius);
+      pulse.style.opacity = flightTime >= approach + trace ? String(1 - fade) : "0";
+      mark.dataset.browseConnect = flightTime < approach ? "approach" : progress < 1 ? "trace" : "pulse";
+      mark.style.opacity = String(1 - fade);
+      moveTip(mark, x, y, x);
+      mark.hidden = false;
+      return true;
+    },
+    finish() {
+      mark.hidden = true;
+      delete mark.dataset.browseConnect;
+    },
+  };
+}
+
+function navigationWire(source, target, dock) {
+  const end = { x: target.left - 2, y: target.top + target.height / 2 };
+  if (dock) {
+    const start = { x: source.left + source.width / 2, y: source.top - 2 };
+    const turn = start.y - Math.min(16, Math.max(0, start.y - end.y) / 2);
+    const gutter = clamp(end.x / 2, 6, 12);
+    return [start, { x: start.x, y: turn }, { x: gutter, y: turn }, { x: gutter, y: end.y }, end];
+  }
+  const start = { x: source.right + 2, y: source.top + source.height / 2 };
+  const turn = start.x + Math.min(32, Math.max(0, end.x - start.x) / 2);
+  return [start, { x: turn, y: start.y }, { x: turn, y: end.y }, end];
+}
+
+function pointOnWire(points, fraction) {
+  const lengths = points.slice(1).map((point, i) => Math.hypot(point.x - points[i].x, point.y - points[i].y));
+  let remaining = lengths.reduce((sum, length) => sum + length, 0) * fraction;
+  for (const [i, length] of lengths.entries()) {
+    if (length && remaining <= length) {
+      const start = points[i], end = points[i + 1];
+      return { x: start.x + (end.x - start.x) * remaining / length, y: start.y + (end.y - start.y) * remaining / length };
+    }
+    remaining -= length;
+  }
+  return points.at(-1);
+}
+
+export function carryLink(source, action, mark, parked) {
+  const nav = source.closest(".primary-nav");
+  const wire = mark.querySelector(".browse-wire");
+  const pickup = mark.querySelector(".browse-source-pulse");
+  const drop = mark.querySelector(".browse-action-pulse");
+  const payload = mark.querySelector(".browse-link-payload");
+  const sourceRadius = parseFloat(getComputedStyle(source).borderTopLeftRadius) || 0;
+  const targetRadius = parseFloat(getComputedStyle(action).borderTopLeftRadius) || 0;
+  const deploy = parked ? 225 : 0;
+  const grab = 170;
+  const travel = 820;
+  const hold = 250;
+  const fade = 390;
+  payload.textContent = source.getAttribute("aria-label") || source.textContent.trim();
+  return {
+    source,
+    action,
+    start: null,
+    draw(elapsed) {
+      elapsed -= deploy;
+      const sourceBox = visibleAction(source);
+      const targetBox = visibleAction(action);
+      if (!sourceBox || !targetBox || elapsed >= grab + travel + hold + fade || source.href !== action.href) return false;
+      const navBox = nav.getBoundingClientRect();
+      const points = navigationWire(sourceBox, targetBox, navBox.width > navBox.height);
+      const progress = clamp((elapsed - grab) / travel, 0, 1);
+      const fraction = progress * progress * (3 - 2 * progress);
+      const dropped = elapsed >= grab + travel;
+      const remaining = 1 - clamp((elapsed - grab - travel - hold) / fade, 0, 1);
+      let tip = pointOnWire(points, fraction);
+      if (elapsed < 0) {
+        const left = (-elapsed / deploy) ** 2;
+        tip = { x: tip.x + (parked.x - tip.x) * left, y: tip.y + (parked.y - tip.y) * left };
+      }
+      wire.setAttribute("d", points.map(({ x, y }, i) => `${i ? "L" : "M"} ${x} ${y}`).join(" "));
+      wire.style.strokeDashoffset = String(1 - fraction);
+      outlineAction(pickup, sourceBox, sourceRadius);
+      outlineAction(drop, targetBox, targetRadius);
+      pickup.style.opacity = elapsed < 0 ? "0" : String(.88 - .54 * fraction);
+      drop.style.opacity = dropped ? String(.9 * remaining) : "0";
+      payload.hidden = dropped || elapsed < 0;
+      mark.dataset.browseConnect = elapsed < 0 ? "deploy" : dropped ? "drop" : elapsed < grab ? "pickup" : "carry";
+      mark.style.opacity = String(remaining);
+      moveTip(mark, tip.x, tip.y, tip.x);
+      mark.hidden = false;
+      return true;
+    },
+    finish() {
+      mark.hidden = true;
+      payload.hidden = true;
+      pickup.style.opacity = "0";
+      delete mark.dataset.browseConnect;
     },
   };
 }

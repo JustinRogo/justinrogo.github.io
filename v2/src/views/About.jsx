@@ -37,6 +37,7 @@ export default function About({ effects, fine }) {
                   key={title}
                   href={href}
                   className={icon === "mail" ? "button" : "text-link"}
+                  data-browse-action={icon === "mail" ? "" : undefined}
                 >
                   {title} <Icon name={icon} size={16} />
                 </ExternalLink>

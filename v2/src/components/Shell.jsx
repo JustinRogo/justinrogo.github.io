@@ -5,6 +5,7 @@ import { newTabNote } from "./UI.jsx";
 import ExploreMenu from "./ExploreMenu.jsx";
 import SidebarResize from "./SidebarResize.jsx";
 import { AssembleReveal } from "../assembly/context.js";
+import CrewParking from "../assembly/CrewParking.jsx";
 import LivingPothos from "../botanical/LivingPothos.jsx";
 import { WordmarkSprig } from "../botanical/Flora.jsx";
 import { RisoMark } from "../riso/RisoArt.jsx";
@@ -95,6 +96,7 @@ export function Sidebar({
             </div>
           </AssembleReveal>
         </div>
+        <CrewParking />
         {botanical && !compact && <LivingPothos placement="sidebar" moving={effects} />}
         <div className="sidebar-bottom">
           <a

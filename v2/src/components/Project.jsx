@@ -83,6 +83,7 @@ export function ProjectCard({ project, saved, onSave, tall = false, wide = false
           href={projectHref(project)}
           className="icon-button"
           aria-label={`Open ${project.title}`}
+          data-browse-action=""
         >
           <Icon name="external" />
         </ExternalLink>

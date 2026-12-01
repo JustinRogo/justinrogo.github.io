@@ -105,6 +105,10 @@ export const projectTitles = {
   "Pages/Updates/index.html": "AI Corner Updates",
   "Pages/For Fun/Tarot/index.html": "Midnight Tarot",
 };
+export const projectDescriptions = {
+  "Pages/Personal/Slopcore.html": "The genre of fully AI generated content",
+  "Pages/Updates/index.html": "AI News and updates micro blog",
+};
 export function catalogUrl(type, query) {
   if (type === "Research guides")
     return `https://libguides.law.uconn.edu/srch.php?${new URLSearchParams({ q: query })}`;

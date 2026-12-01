@@ -30,7 +30,7 @@ export default function ProjectCarousel({ projects, saved, onSave }) {
         cardWidth={260}
         minCardWidth={146}
         aspectRatio={1.5}
-        tilt={-13}
+        tilt={-4}
         parallax={0.12}
         gap={18}
         fadeColor="var(--bg)"

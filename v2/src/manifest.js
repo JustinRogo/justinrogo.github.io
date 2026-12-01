@@ -1,4 +1,4 @@
-import { projectTitles } from "./content.js";
+import { projectDescriptions, projectTitles } from "./content.js";
 
 // Validates /data/pages.json, the site's project index.
 export function parseManifest(text) {
@@ -21,6 +21,7 @@ export function parseManifest(text) {
     pages: value.pages.map((page) => ({
       ...page,
       title: projectTitles[page.path] || page.title,
+      description: projectDescriptions[page.path] ?? page.description,
     })),
   };
 }
