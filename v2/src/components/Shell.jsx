@@ -15,9 +15,9 @@ import { useHref } from "../links.js";
 // bar. Shared by the homepage app and the shell on other pages.
 export const destinations = [
   ["home", "Home"],
+  ["about", "About"],
   ["projects", "Projects"],
   ["tools", "Tools"],
-  ["about", "About"],
   ["more", "More"],
 ];
 

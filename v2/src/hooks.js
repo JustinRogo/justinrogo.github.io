@@ -109,24 +109,48 @@ export function useClock() {
   }, []);
   return date;
 }
+const withinViewEvent = "site-view-params";
+
+export function navigateWithinView(hash, replace = false) {
+  if (hash === location.hash) return;
+  if (replace && location.hash.split("?")[0] === hash.split("?")[0]) history.replaceState(history.state, "", hash);
+  else history.pushState(null, "", hash);
+  window.dispatchEvent(new Event(withinViewEvent));
+}
+
 export function useRoute() {
-  const read = () => {
+  const read = (withinView = false, restart = false) => {
     const [path, query] = location.hash.slice(1).split("?");
     const view = path?.replace(/^\//, "") || "home";
     const params = new URLSearchParams(query);
-    if (view === "tools" && params.get("panel") === "resources") {
-      return { view: "more", params: new URLSearchParams() };
-    }
+    const oldResources = view === "tools" && params.get("panel") === "resources";
     return {
-      view,
-      params,
+      view: oldResources ? "more" : view,
+      params: oldResources ? new URLSearchParams() : params,
+      withinView, restart, scrollY: window.scrollY,
     };
   };
   const [route, setRoute] = useState(read);
   useEffect(() => {
     const update = () => setRoute(read());
+    const updateParams = () => setRoute(read(true));
+    const followPageLink = event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest?.("a");
+      const href = link?.getAttribute("href");
+      if (!href?.startsWith("#/") || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+      event.preventDefault();
+      if (href !== location.hash) history.pushState(null, "", href);
+      setRoute(read(false, true));
+    };
     window.addEventListener("hashchange", update);
-    return () => window.removeEventListener("hashchange", update);
+    window.addEventListener(withinViewEvent, updateParams);
+    document.addEventListener("click", followPageLink);
+    return () => {
+      window.removeEventListener("hashchange", update);
+      window.removeEventListener(withinViewEvent, updateParams);
+      document.removeEventListener("click", followPageLink);
+    };
   }, []);
   return route;
 }

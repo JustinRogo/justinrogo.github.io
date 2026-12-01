@@ -26,7 +26,7 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
 
   useLayoutEffect(() => {
     if (!enabled || !window.IntersectionObserver) return;
-    const root = view ? document.querySelector(`#main > [data-view="${view}"]`) : document.getElementById("main");
+    const root = document.getElementById("main");
     if (!root) return;
     if (introBusy) {
       // Home's opening sequence already owns the first screen.
@@ -112,10 +112,11 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
       for (const { target, isIntersecting } of entries) {
         const isCopy = !target.matches(targets);
         const lanes = isCopy ? writers : framers;
-        if (!isIntersecting || seen.current.has(target) || document.hidden) {
+        if (!isIntersecting || document.hidden) {
           for (const lane of lanes) release(lane, target);
           continue;
         }
+        if (seen.current.has(target)) continue;
         const region = target.closest(targets);
         // Keep the heading and paragraph in one frame with the same writer,
         // leaving the second writer available for a different visible frame.
@@ -140,6 +141,7 @@ export default function BrowseAssembly({ view, enabled, introBusy = false }) {
             continue;
           }
           target.dataset.browseBuilding = "drawing";
+          seen.current.add(target);
         }
         lane.pending.add(target);
       }

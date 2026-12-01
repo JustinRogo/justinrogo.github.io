@@ -572,6 +572,7 @@ test("Work, UCPEA and For fun collections expose every page on desktop and phone
 
 test("phone touch destinations remain fixed and content clears the dock", async ({
   browser,
+  baseURL,
 }) => {
   const context = await browser.newContext({
     viewport: { width: 375, height: 812 },
@@ -580,7 +581,7 @@ test("phone touch destinations remain fixed and content clears the dock", async 
   });
   const page = await context.newPage();
   await page.route("https://**/*", (route) => route.abort());
-  await page.goto("http://127.0.0.1:4392/v2/");
+  await page.goto(new URL("/v2/", baseURL).href);
   for (const label of ["Projects", "Tools", "About", "More", "Home"]) {
     const link = nav(page).getByRole("link", { name: label, exact: true });
     await link.tap();
@@ -589,9 +590,11 @@ test("phone touch destinations remain fixed and content clears the dock", async 
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.y + box.height).toBeLessThanOrEqual(812);
   }
-  await page.evaluate(() =>
-    window.scrollTo(0, document.documentElement.scrollHeight),
-  );
+  for (const id of ["about", "projects", "tools", "more"]) {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.locator(`[data-view="${id}"]`)).toBeVisible();
+  }
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const footer = await page.locator(".app-footer").boundingBox();
   const dock = await nav(page).boundingBox();
   expect(footer.y + footer.height).toBeLessThanOrEqual(dock.y + 1);

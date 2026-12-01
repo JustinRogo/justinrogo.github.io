@@ -77,6 +77,19 @@
 .view-projects {
   container: projects / inline-size;
 }
+.view[data-continued] {
+  margin-top: clamp(3rem, 8vw, 6rem);
+  padding-top: clamp(2rem, 5vw, 4rem);
+  border-top: 1px solid var(--line);
+}
+#main:has(> .page-continuation) { min-height: calc(100svh - 140px); }
+.page-continuation {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 2.5rem;
+}
+.page-continuation a { min-height: 44px; }
+.page-continuation, #main + .app-footer { overflow-anchor: none; }
 .project-bento {
   --mb-ink: var(--ink) !important;
   --mb-muted: var(--muted) !important;

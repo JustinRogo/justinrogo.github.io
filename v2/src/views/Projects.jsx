@@ -1,4 +1,5 @@
 import { groupOf } from "../content.js";
+import { navigateWithinView } from "../hooks.js";
 import Icon from "../components/Icon.jsx";
 import { ProjectCard } from "../components/Project.jsx";
 import ProjectCarousel from "../components/ProjectCarousel.jsx";
@@ -15,10 +16,7 @@ export function setProjectParams(params, changes, replace = false) {
     value ? next.set(key, value) : next.delete(key),
   );
   const hash = `#/projects${next.size ? `?${next}` : ""}`;
-  if (replace) {
-    history.replaceState(null, "", hash);
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
-  } else location.hash = hash;
+  navigateWithinView(hash, replace);
 }
 export default function Projects({
   projects,

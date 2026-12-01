@@ -9,6 +9,7 @@ import {
   useStored,
 } from "./hooks.js";
 import { integrations } from "./content.js";
+import { usePageFlow } from "./usePageFlow.js";
 import Home from "./views/Home.jsx";
 import Projects from "./views/Projects.jsx";
 import Tools from "./views/Tools.jsx";
@@ -51,14 +52,16 @@ const viewTitle = (view) =>
     ? "Justin Rogowski · UConn Law Library"
     : `${destinations.find(([id]) => id === view)?.[1] || "Page not found"} · Justin Rogowski`;
 const TOPBAR_DOCK_SCROLL = 12; // Roughly where the desktop bar reaches the top of the screen.
+const pageOrder = destinations.map(([id]) => id);
+const emptyParams = new URLSearchParams();
 
 function App() {
   const sidebar = useSidebarWidth();
   const route = useRoute();
   const valid = destinations.some(([id]) => id === route.view);
   const active = valid ? route.view : "missing";
-  const [visited, setVisited] = useState(new Set([active]));
-  if (!visited.has(active)) setVisited(new Set([...visited, active]));
+  const main = useRef(null);
+  const flow = usePageFlow(route, active, pageOrder, main);
   const [preferences, setPreferences] = useStored(
     PREFERENCES_KEY,
     defaultPreferences,
@@ -99,10 +102,6 @@ function App() {
   const projects = useResource("../data/pages.json", parseManifest);
   const weather = useResource(integrations.weather);
   const time = useClock();
-  const main = useRef(null);
-  const currentView = useRef(active);
-  const initialView = useRef(true);
-  const scrolls = useRef({});
   const aboutSection = active === "about" ? route.params.get("section") : null;
   useEffect(() => {
     document.title = viewTitle(active);
@@ -135,20 +134,6 @@ function App() {
     if (!Array.isArray(saved)) setSaved([]);
   }, [saved]);
   useLayoutEffect(() => {
-    if (initialView.current) {
-      initialView.current = false;
-      return;
-    }
-    if (currentView.current === active) return;
-    scrolls.current[currentView.current] = window.scrollY;
-    currentView.current = active;
-    main.current
-      .querySelector("[data-view]:not([hidden]) h1")
-      ?.focus({ preventScroll: true });
-    window.scrollTo({ top: scrolls.current[active] || 0, behavior: "instant" });
-    document.title = viewTitle(active);
-  }, [active]);
-  useLayoutEffect(() => {
     const id = { strengths: "cliftonstrengths", contact: "say-hello" }[
       aboutSection
     ];
@@ -156,7 +141,7 @@ function App() {
     const section = main.current?.querySelector(`#${id}`);
     section?.scrollIntoView({ block: "start", behavior: "instant" });
     section?.querySelector("h2")?.focus({ preventScroll: true });
-  }, [aboutSection]);
+  }, [aboutSection, route]);
   useEffect(() => {
     const previous = history.scrollRestoration;
     history.scrollRestoration = "manual";
@@ -176,7 +161,7 @@ function App() {
       home: (
         <Home
           projects={projects}
-          effects={effects && active === "home"}
+          effects={effects && flow.visible.includes("home")}
           theme={theme}
           fine={fine}
           route={route}
@@ -185,20 +170,20 @@ function App() {
       projects: (
         <Projects
           projects={projects}
-          params={active === "projects" ? route.params : new URLSearchParams()}
+          params={flow.params.projects || emptyParams}
           saved={safeSaved}
           onSave={toggleSave}
-          effects={effects && fine && active === "projects"}
-          showCarousel={!preferences.calm && !reduced && !forcedColors && !highContrast && active === "projects"}
+          effects={effects && fine && flow.visible.includes("projects")}
+          showCarousel={!preferences.calm && !reduced && !forcedColors && !highContrast && flow.visible.includes("projects")}
           theme={theme}
         />
       ),
       tools: (
         <Tools
-          params={active === "tools" ? route.params : new URLSearchParams()}
+          params={flow.params.tools || emptyParams}
         />
       ),
-      about: <About effects={effects && active === "about"} fine={fine} />,
+      about: <About effects={effects && flow.visible.includes("about")} fine={fine} />,
       more: (
         <More
           weather={weather}
@@ -220,8 +205,8 @@ function App() {
   return (
     <SiteStyleContext.Provider value={siteStyle}>
     <HomepageAssembly
-      active={active === "home"}
-      view={active}
+      active={flow.reading === "home"}
+      view={flow.first}
       browseEnabled={effects && !settings && browseAssemblyOn(preferences)}
       enabled={effects && preferences.intro !== false && !settings}
     >
@@ -248,7 +233,7 @@ function App() {
       </a>
       <Sidebar
         sidebar={sidebar}
-        active={active}
+        active={flow.reading}
         effects={effects}
         pages={projects.data?.pages}
         compact={compact}
@@ -287,16 +272,24 @@ function App() {
           <ReplayAssembly />
         </Topbar>
         <main id="main" tabIndex={-1} ref={main}>
-          {[...visited].map((view) => (
+          {flow.mounted.map((view) => (
             <div
               key={view}
               data-view={view}
-              hidden={active !== view}
+              hidden={!flow.visible.includes(view)}
+              data-continued={flow.visible.includes(view) && view !== flow.first ? "" : undefined}
               className={`view view-${view}`}
             >
               {render(view)}
             </div>
           ))}
+          {flow.next && (
+            <div className="page-continuation" ref={flow.boundary}>
+              <a className="text-link" href={`#/${flow.next}`}>
+                Continue to {destinations.find(([id]) => id === flow.next)[1]} <Icon name="arrow" size={17} />
+              </a>
+            </div>
+          )}
         </main>
         <AssembleReveal id="footer">
           <footer className="app-footer">

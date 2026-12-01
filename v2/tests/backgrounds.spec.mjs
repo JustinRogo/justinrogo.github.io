@@ -145,7 +145,7 @@ test("social profile buttons and the sidebar contact shortcut preserve native de
 }) => {
   await page.setViewportSize({ width: 1236, height: 1000 });
   await page.goto("/v2/?intro=0#/about");
-  const social = page.getByRole("group", { name: "Social profiles" });
+  const social = page.getByRole("group", { name: "Contact and profiles" });
   for (const [name, href] of [
     ["LinkedIn", "https://www.linkedin.com/in/justin-rogowski/"],
     ["GitHub", "https://github.com/JustinRogo"],

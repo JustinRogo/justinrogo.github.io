@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { requestLimits, submitRequest } from "../../../src/request-form.js";
 import { catalogUrl, integrations } from "../content.js";
+import { navigateWithinView } from "../hooks.js";
 import AvailabilityCalendar from "../components/AvailabilityCalendar.jsx";
 import Icon from "../components/Icon.jsx";
 import { ExternalLink } from "../components/UI.jsx";
@@ -234,6 +235,11 @@ export default function Tools({ params }) {
             key={id}
             href={`#/tools?panel=${id}`}
             aria-current={active === id ? "page" : undefined}
+            onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              navigateWithinView(event.currentTarget.hash);
+            }}
           >
             {label}
           </a>
