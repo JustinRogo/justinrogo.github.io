@@ -1,7 +1,7 @@
 "use strict";
 
 const CACHE_PREFIX = "library-occupancy-heatmap";
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const APP_CACHE = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 const OFFLINE_PAGE = new URL("./heatmap.html", self.location).href;
 
@@ -70,7 +70,12 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(networkFirstPage(request));
+    // Only the heatmap is cached as the offline page. Other pages in this
+    // folder (floor plans, timeline, desk planner) go straight to the network,
+    // so they never overwrite the heatmap's offline copy.
+    if (url.pathname === new URL(OFFLINE_PAGE).pathname) {
+      event.respondWith(networkFirstPage(request));
+    }
     return;
   }
 

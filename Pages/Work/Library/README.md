@@ -203,7 +203,7 @@ Because this is a static client application, the endpoint URL and its signature 
 
 ## Offline behavior and PWA installation
 
-The service worker pre-caches the page, manifest, icons, and five floor plans. Navigation uses a network-first strategy with the cached heatmap as its offline fallback. Same-origin application assets and files under `/Maps/` use a cache-first strategy.
+The service worker pre-caches the page, manifest, icons, and five floor plans. Navigation to the heatmap uses a network-first strategy with the cached heatmap as its offline fallback; other pages in this folder load from the network without being cached. Same-origin application assets and files under `/Maps/` use a cache-first strategy.
 
 Requirements and limitations:
 

@@ -77,6 +77,12 @@
       "description": "Browse milestones from the UConn School of Law Library's history."
     },
     {
+      "path": "Pages/Work/Library/floor-plans.html",
+      "title": "Law Library Floor Plans",
+      "category": "Interactive Map",
+      "description": "Explore and annotate the Thomas J. Meskill Law Library's floor plans, floor by floor."
+    },
+    {
       "path": "Pages/Work/UCPEA/index.html",
       "title": "UCPEA Member Dashboard",
       "category": "Member Dashboard",

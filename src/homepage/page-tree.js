@@ -27,6 +27,7 @@ export const PAGE_TREE_FALLBACK = [
           { title: 'Front Desk Planner', href: 'Pages/Work/Library/Desk Planner/index.html' },
           { title: 'Law Library Heatmap', href: 'Pages/Work/Library/heatmap.html' },
           { title: 'UConn School of Law Library Centennial Timeline', href: 'Pages/Work/Library/Timeline_LawLib.html' },
+          { title: 'Law Library Floor Plans', href: 'Pages/Work/Library/floor-plans.html' },
         ],
       },
       {

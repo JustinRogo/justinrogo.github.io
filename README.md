@@ -39,6 +39,7 @@ The site includes:
     │   └── StrategicFramework2.html
     └── Work/
         ├── Library/
+        │   ├── floor-plans.html
         │   ├── heatmap.html
         │   └── Timeline_LawLib.html
         └── UCPEA/          (old dashboard address, see below)
@@ -189,6 +190,12 @@ An installable app for recording where patrons are on each of the Law Library’
 Path: `Pages/Work/Library/Timeline_LawLib.html`
 
 An interactive timeline page for the UConn School of Law Library’s centennial history.
+
+### Law Library Floor Plans
+
+Path: `Pages/Work/Library/floor-plans.html`
+
+A self-contained interactive map of the Thomas J. Meskill Law Library, drawn from the historical floor plans. Pick a floor, zoom, toggle map layers, and edit walls, doors, and furniture.
 
 ### UCPEA Member Dashboard
 
