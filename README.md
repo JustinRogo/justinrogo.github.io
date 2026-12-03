@@ -195,7 +195,7 @@ An interactive timeline page for the UConn School of Law Library’s centennial 
 
 Path: `Pages/Work/Library/floor-plans.html`
 
-A self-contained interactive map of the Thomas J. Meskill Law Library, drawn from the historical floor plans. Pick a floor, zoom, toggle map layers, and edit walls, doors, and furniture.
+A self-contained interactive map of the Thomas J. Meskill Law Library, drawn from the historical floor plans. Pick a floor, zoom, and toggle map layers. Edit mode adds tools for walls, doors, furniture and fixtures, text labels, highlights, and area measurements.
 
 ### UCPEA Member Dashboard
 
