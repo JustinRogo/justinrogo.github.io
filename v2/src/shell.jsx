@@ -102,6 +102,12 @@ function SiteShell({ topbarSlot, playgroundsSlot }) {
     loadStyleFonts(siteStyle);
   }, [siteStyle]);
 
+  const changeStyle = (style, origin) =>
+    transitionStyle(
+      style,
+      () => setPreferences((current) => ({ ...current, style })),
+      { animate: effects, origin },
+    );
   return (
     <SiteStyleContext.Provider value={siteStyle}>
       <LinkBaseContext.Provider value="/">
@@ -132,6 +138,7 @@ function SiteShell({ topbarSlot, playgroundsSlot }) {
             weather={weather}
             time={time}
             theme={theme}
+            onStyle={changeStyle}
             onToggleTheme={(next, button) =>
               reveal(() => setPreferences((current) => ({ ...current, theme: next })), {
                 animate: effects,
@@ -147,13 +154,7 @@ function SiteShell({ topbarSlot, playgroundsSlot }) {
           <Settings
             preferences={preferences}
             setPreferences={setPreferences}
-            onStyle={(style, origin) =>
-              transitionStyle(
-                style,
-                () => setPreferences((current) => ({ ...current, style })),
-                { animate: effects, origin },
-              )
-            }
+            onStyle={changeStyle}
             reduced={reduced}
             onClose={() => setSettings(false)}
           />

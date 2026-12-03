@@ -326,7 +326,7 @@ svg {
   gap: 7px;
   margin-top: 45px;
 }
-.primary-nav > a {
+.primary-nav > :is(a, button) {
   display: flex;
   align-items: center;
   gap: 13px;
@@ -338,7 +338,7 @@ svg {
   color: var(--muted);
   position: relative;
 }
-.primary-nav > a:hover {
+.primary-nav > :is(a, button):hover {
   background: var(--nav);
   color: var(--ink);
 }
@@ -346,6 +346,17 @@ svg {
   color: var(--blue);
   background: var(--tint);
   font-weight: 600;
+}
+/* The dock's Settings button shows on phones only. */
+.primary-nav > .nav-settings {
+  display: none;
+}
+/* Zero-specificity reset, so the dock's own item styles still win. */
+:where(.primary-nav > .nav-settings) {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
 }
 .nav-active-dot {
   width: 5px;
@@ -450,6 +461,111 @@ svg {
 }
 .topbar-donate:hover {
   background: var(--nav);
+}
+/* Site style swatches: one small, self-themed circle per style. */
+.topbar-styles {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+.style-swatch {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.style-swatch > i {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
+  transition: transform 0.25s var(--ease, ease), box-shadow 0.2s;
+  forced-color-adjust: none;
+}
+.style-swatch > i::before,
+.style-swatch > i::after {
+  content: "";
+  position: absolute;
+}
+.style-swatch:hover > i {
+  transform: scale(1.14);
+}
+.style-swatch[aria-pressed="true"] > i {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 3.5px var(--orange);
+}
+.style-swatch:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 0;
+}
+/* Original: navy glass with a blue glow and an orange spark. */
+.style-swatch-original > i {
+  background: radial-gradient(circle at 70% 28%, #6fb0ff, #1767ff 38%, #060f23 78%);
+}
+.style-swatch-original > i::after {
+  left: 3px;
+  bottom: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #f88436;
+}
+/* Botanical: deep conservatory green with a single leaf. */
+.style-swatch-botanical > i {
+  background: radial-gradient(circle at 30% 25%, #3d7553, #18392b 70%);
+}
+.style-swatch-botanical > i::after {
+  top: 4px;
+  left: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 0 100% 0 100%;
+  background: linear-gradient(135deg, #b9cf9c, #6b8f55);
+  transform: rotate(8deg);
+}
+/* Risograph: cream paper with overprinted pink and blue ink. */
+.style-swatch-riso > i {
+  background: #f2e9d4;
+}
+.style-swatch-riso > i::before,
+.style-swatch-riso > i::after {
+  top: 3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  mix-blend-mode: multiply;
+}
+.style-swatch-riso > i::before {
+  left: 1.5px;
+  background: #ff4fa3;
+}
+.style-swatch-riso > i::after {
+  right: 1.5px;
+  top: 5px;
+  background: #2747c9;
+}
+@media (prefers-reduced-motion: reduce) {
+  .style-swatch > i { transition: none; }
+  .style-swatch:hover > i { transform: none; }
+}
+@media (forced-colors: active) {
+  .style-swatch[aria-pressed="true"] > i {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+}
+@container topbar (max-width: 520px) {
+  .topbar-styles { display: none; }
 }
 @container topbar (max-width: 600px) {
   .topbar-donate { min-width: 44px; }
@@ -1615,17 +1731,17 @@ textarea {
     margin-top: 46px;
     gap: 12px;
   }
-  .primary-nav > a {
+  .primary-nav > :is(a, button) {
     justify-content: center;
     padding: 10px 3px;
     flex-direction: column;
     gap: 6px;
     font-size: 0.65rem;
   }
-  .primary-nav > a > span {
+  .primary-nav > :is(a, button) > span {
     display: block;
   }
-  .primary-nav > a > .nav-active-dot {
+  .primary-nav > :is(a, button) > .nav-active-dot {
     display: none;
   }
   .sidebar-settings {
@@ -1761,7 +1877,7 @@ textarea {
     border-top: 1px solid var(--line);
     backdrop-filter: blur(16px);
   }
-  .primary-nav > a {
+  .primary-nav > :is(a, button) {
     flex: 1;
     flex-direction: column;
     gap: 5px;
@@ -1772,13 +1888,13 @@ textarea {
     justify-content: center;
     line-height: 1.2;
   }
-  .primary-nav > a > span {
+  .primary-nav > :is(a, button) > span {
     display: block;
   }
-  .primary-nav > a > .nav-active-dot {
+  .primary-nav > :is(a, button) > .nav-active-dot {
     display: none;
   }
-  .primary-nav > a > svg {
+  .primary-nav > :is(a, button) > svg {
     width: 21px;
     height: 21px;
   }
@@ -2304,7 +2420,7 @@ textarea {
 }
 @media (forced-colors: active) {
   .button,
-  .primary-nav > a,
+  .primary-nav > :is(a, button),
   .filter-row > button {
     border: 1px solid ButtonText;
   }

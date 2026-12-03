@@ -301,7 +301,7 @@
   text-transform: uppercase;
   letter-spacing: 0.02em;
 }
-:root[data-style="riso"] .primary-nav > a {
+:root[data-style="riso"] .primary-nav > :is(a, button) {
   border-radius: var(--glass-radius);
   color: #f7f0de;
   font-stretch: 87%;
@@ -310,7 +310,7 @@
   letter-spacing: 0.06em;
   font-size: 0.82rem;
 }
-:root[data-style="riso"] .primary-nav > a:hover {
+:root[data-style="riso"] .primary-nav > :is(a, button):hover {
   transform: none;
   background: rgba(247, 240, 222, 0.12);
   color: #fff;
@@ -1357,7 +1357,7 @@
   :root[data-style="riso"] .sidebar {
     box-shadow: none;
   }
-  :root[data-style="riso"] .primary-nav > a {
+  :root[data-style="riso"] .primary-nav > :is(a, button) {
     font-size: 0.66rem;
     letter-spacing: 0.04em;
   }
@@ -1389,7 +1389,7 @@
 /* The compact rail (601–800px) is narrow: its labels drop to a small,
    tighter cut so "Projects" fits. */
 @media (min-width: 601px) and (max-width: 800px) {
-  :root[data-style="riso"] .primary-nav > a {
+  :root[data-style="riso"] .primary-nav > :is(a, button) {
     font-size: 0.6rem;
     font-stretch: 75%;
     letter-spacing: 0.01em;

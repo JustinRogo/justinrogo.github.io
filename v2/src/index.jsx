@@ -264,6 +264,7 @@ function App() {
           weather={weather}
           time={time}
           theme={theme}
+          onStyle={changeStyle}
           onToggleTheme={(next, button) =>
             // The new theme radiates out from this button.
             reveal(

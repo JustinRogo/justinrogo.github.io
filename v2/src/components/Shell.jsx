@@ -9,7 +9,8 @@ import CrewParking from "../assembly/CrewParking.jsx";
 import LivingPothos from "../botanical/LivingPothos.jsx";
 import { WordmarkSprig } from "../botanical/Flora.jsx";
 import { RisoMark } from "../riso/RisoArt.jsx";
-import { useSiteStyle } from "../botanical/siteStyle.js";
+import { loadStyleFonts, siteStyles, useSiteStyle } from "../botanical/siteStyle.js";
+import { centerOf } from "../botanical/reveal.js";
 import { useHref } from "../links.js";
 
 // The site's navigation: the left rail (a bottom dock on phones) and the top
@@ -88,6 +89,17 @@ export function Sidebar({
                   <span className="nav-active-dot" />
                 </a>
               ))}
+              {/* Phones only: the dock's own way into Settings. */}
+              <button
+                type="button"
+                className="nav-settings"
+                aria-label="Appearance and motion settings"
+                title="Settings"
+                onClick={onSettings}
+              >
+                <Icon name="settings" size={21} />
+                <span>Settings</span>
+              </button>
             </nav>
           </AssembleReveal>
           <AssembleReveal id="branches">
@@ -124,7 +136,34 @@ export function Sidebar({
   );
 }
 
-export function Topbar({ weather, time, theme, onToggleTheme, children }) {
+// Three small swatches in the top bar, one per site style. The same switch
+// lives in Settings; this is the quick way.
+function StyleSwatches({ onStyle }) {
+  const current = useSiteStyle();
+  return (
+    <div className="topbar-styles" role="group" aria-label="Site style">
+      {siteStyles.map(({ id, name }) => (
+        <button
+          key={id}
+          type="button"
+          className={`style-swatch style-swatch-${id}`}
+          aria-pressed={current === id}
+          aria-label={`${name} style`}
+          title={`${name} style`}
+          onPointerEnter={() => loadStyleFonts(id)}
+          onFocus={() => loadStyleFonts(id)}
+          onClick={(event) => {
+            if (current !== id) onStyle(id, centerOf(event.currentTarget));
+          }}
+        >
+          <i aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Topbar({ weather, time, theme, onToggleTheme, onStyle, children }) {
   const href = useHref();
   const nextTheme = theme === "dark" ? "light" : "dark";
   const themeAction = `Switch to ${nextTheme} mode`;
@@ -150,6 +189,7 @@ export function Topbar({ weather, time, theme, onToggleTheme, children }) {
             Donate<span className="topbar-donate-more"> to the Law Library</span>
           </span>
         </a>
+        {onStyle && <StyleSwatches onStyle={onStyle} />}
         <div className="local-time">
           <span className="live-dot" />
           <span className="topbar-location">Hartford, CT</span>

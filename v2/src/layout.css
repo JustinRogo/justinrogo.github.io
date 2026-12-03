@@ -25,7 +25,7 @@
   }
   :root[data-sidebar="compact"] .sidebar-identity,
   :root[data-sidebar="compact"] .sidebar-branches,
-  :root[data-sidebar="compact"] .primary-nav > a > span,
+  :root[data-sidebar="compact"] .primary-nav > :is(a, button) > span,
   :root[data-sidebar="compact"] .sidebar-contact > span,
   :root[data-sidebar="compact"] .sidebar-settings-button > span { display: none; }
   :root[data-sidebar="compact"] .sidebar-scroll {
@@ -34,7 +34,7 @@
     padding: 4px 0;
   }
   :root[data-sidebar="compact"] .primary-nav { margin-top: 24px; }
-  :root[data-sidebar="compact"] .primary-nav > a {
+  :root[data-sidebar="compact"] .primary-nav > :is(a, button) {
     justify-content: center;
     min-height: 48px;
     padding: 12px;
