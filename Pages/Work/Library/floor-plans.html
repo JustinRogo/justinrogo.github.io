@@ -115,6 +115,7 @@ kbd{display:inline-block;min-width:1.5em;padding:1px 5px;border-radius:4px;font:
 .ctx-color:hover{background:#ffffff1f}
 .ctx-color span{width:16px;height:16px;border-radius:50%;background:var(--c,#f5c518);box-shadow:0 0 0 2px #fff}
 .ctx-color input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.layer-toggle{display:flex;align-items:center;align-self:stretch;flex:1;min-width:0;gap:inherit;cursor:pointer}
 .custom-row{cursor:default}
 .layer-row .layer-color{position:relative;cursor:default}
 .panel.editing .layer-row .layer-color{cursor:pointer}
@@ -170,7 +171,6 @@ kbd{display:inline-block;min-width:1.5em;padding:1px 5px;border-radius:4px;font:
 .row-lock[aria-pressed=true]{color:var(--ink)}
 .row-lock .icon{width:16px;height:16px}
 .panel:not(.editing) .row-lock{display:none}
-.panel.editing .layer-row .row-lock~.tick{margin-left:2px}
 .panel.editing .layer-row:has(.row-lock[aria-pressed=true]) .swatch{opacity:.55}
 .toolbar button[data-locked=true]{opacity:.38}
 .tool-options:has(#symbol-option:not([hidden])) #color-option{padding-left:0;border-left:0;font-size:.8rem}
@@ -274,7 +274,31 @@ main.wrap{padding-bottom:28px}
 <div class="map-foot"><span id="draft-status" role="status" hidden></span><span class="thumb-hint"><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg>Zoom in to pan</span></div></section>
 <aside class="panel" id="panel" aria-label="Map layers"><div class="panel-head"><div class="desktop-title"><h2>Map layers</h2><p class="layer-status" id="layer-count">6 of 6 visible</p></div><button type="button" class="dock-toggle" id="dock-toggle" aria-expanded="true" aria-controls="panel-body" title="Collapse map layers"><svg class="icon" aria-hidden="true"><use href="#i-dock-close"/></svg></button>
 <button class="panel-toggle" type="button" id="panel-toggle" aria-expanded="false" aria-controls="panel-body"><span><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Map layers <small id="mobile-count">6 of 6 visible</small></span><svg class="icon chev" aria-hidden="true"><use href="#i-down"/></svg></button></div>
-<div class="panel-body" id="panel-body"><fieldset class="layer-section"><legend class="eyebrow">Architecture</legend><label class="layer-row" style="--sw:#263747;--tint:#e7ecee"><span class="swatch"><svg class="icon " aria-hidden="true"><use href="#i-walls"/></svg></span><span>Walls</span><input type="checkbox" name="layer" value="walls" checked><span class="tick" aria-hidden="true"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></span></label><label class="layer-row" style="--sw:#14736f;--tint:#dfefed"><span class="swatch"><svg class="icon " aria-hidden="true"><use href="#i-doors"/></svg></span><span>Doors</span><input type="checkbox" name="layer" value="doors" checked><span class="tick" aria-hidden="true"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></span></label><label class="layer-row" style="--sw:#764d99;--tint:#efe7f5"><span class="swatch"><svg class="icon " aria-hidden="true"><use href="#i-stairwells"/></svg></span><span>Stairwells</span><input type="checkbox" name="layer" value="stairwells" checked><span class="tick" aria-hidden="true"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></span></label><label class="layer-row" style="--sw:#273e61;--tint:#e7edf6"><span class="swatch"><svg class="icon " aria-hidden="true"><use href="#i-room-numbers"/></svg></span><span>Room numbers</span><input type="checkbox" name="layer" value="room-numbers" checked><span class="tick" aria-hidden="true"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></span></label></fieldset><fieldset class="layer-section"><legend class="eyebrow">Furnishings</legend><label class="layer-row" style="--sw:#965c22;--tint:#f6ead4"><span class="swatch"><svg class="icon " aria-hidden="true"><use href="#i-stacks"/></svg></span><span>Stacks</span><input type="checkbox" name="layer" value="stacks" checked><span class="tick" aria-hidden="true"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></span></label><label class="layer-row" style="--sw:#526b82;--tint:#e8eef3"><span class="swatch"><svg class="icon " aria-hidden="true"><use href="#i-furniture"/></svg></span><span>Furniture</span><input type="checkbox" name="layer" value="furniture" checked><span class="tick" aria-hidden="true"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></span></label></fieldset><fieldset class="layer-section" id="markup-layers"><legend class="eyebrow">Markup</legend><label class="layer-row" style="--sw:#b7791f;--tint:#fdf1cf"><span class="swatch"><svg class="icon" aria-hidden="true"><use href="#i-highlight"/></svg></span><span>Highlights</span><input type="checkbox" name="layer" value="highlights" checked><span class="tick" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span></label><label class="layer-row" style="--sw:#1f5f75;--tint:#e1eef2"><span class="swatch"><svg class="icon" aria-hidden="true"><use href="#i-label"/></svg></span><span>Labels</span><input type="checkbox" name="layer" value="labels" checked><span class="tick" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span></label><div id="custom-layers"></div><button type="button" class="add-layer edit-only" id="add-layer"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add layer</button><p class="layer-note">Up to 2 layers of your own. Pick one in the toolbar’s Layer menu to draw on it.</p></fieldset><button type="button" class="download" id="download" title="Export visible layers from this floor as an editable SVG"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Export visible SVG</button><button type="button" class="download" id="save-copy" title="Save a standalone HTML editor with changes from all five floors" hidden>Save editable copy</button></div></aside>
+<div class="panel-body" id="panel-body"><fieldset class="layer-section"><legend class="eyebrow">Architecture</legend><div class="layer-row" style="--sw:#263747;--tint:#e7ecee">
+<label class="layer-toggle" for="layer-walls"><span class="swatch"><svg class="icon " aria-hidden="true"><use href="#i-walls"/></svg></span><span>Walls</span></label>
+<label class="tick-wrap"><input type="checkbox" id="layer-walls" name="layer" value="walls" checked><span class="tick" aria-hidden="true"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></span></label>
+</div><div class="layer-row" style="--sw:#14736f;--tint:#dfefed">
+<label class="layer-toggle" for="layer-doors"><span class="swatch"><svg class="icon " aria-hidden="true"><use href="#i-doors"/></svg></span><span>Doors</span></label>
+<label class="tick-wrap"><input type="checkbox" id="layer-doors" name="layer" value="doors" checked><span class="tick" aria-hidden="true"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></span></label>
+</div><div class="layer-row" style="--sw:#764d99;--tint:#efe7f5">
+<label class="layer-toggle" for="layer-stairwells"><span class="swatch"><svg class="icon " aria-hidden="true"><use href="#i-stairwells"/></svg></span><span>Stairwells</span></label>
+<label class="tick-wrap"><input type="checkbox" id="layer-stairwells" name="layer" value="stairwells" checked><span class="tick" aria-hidden="true"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></span></label>
+</div><div class="layer-row" style="--sw:#273e61;--tint:#e7edf6">
+<label class="layer-toggle" for="layer-room-numbers"><span class="swatch"><svg class="icon " aria-hidden="true"><use href="#i-room-numbers"/></svg></span><span>Room numbers</span></label>
+<label class="tick-wrap"><input type="checkbox" id="layer-room-numbers" name="layer" value="room-numbers" checked><span class="tick" aria-hidden="true"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></span></label>
+</div></fieldset><fieldset class="layer-section"><legend class="eyebrow">Furnishings</legend><div class="layer-row" style="--sw:#965c22;--tint:#f6ead4">
+<label class="layer-toggle" for="layer-stacks"><span class="swatch"><svg class="icon " aria-hidden="true"><use href="#i-stacks"/></svg></span><span>Stacks</span></label>
+<label class="tick-wrap"><input type="checkbox" id="layer-stacks" name="layer" value="stacks" checked><span class="tick" aria-hidden="true"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></span></label>
+</div><div class="layer-row" style="--sw:#526b82;--tint:#e8eef3">
+<label class="layer-toggle" for="layer-furniture"><span class="swatch"><svg class="icon " aria-hidden="true"><use href="#i-furniture"/></svg></span><span>Furniture</span></label>
+<label class="tick-wrap"><input type="checkbox" id="layer-furniture" name="layer" value="furniture" checked><span class="tick" aria-hidden="true"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></span></label>
+</div></fieldset><fieldset class="layer-section" id="markup-layers"><legend class="eyebrow">Markup</legend><div class="layer-row" style="--sw:#b7791f;--tint:#fdf1cf">
+<label class="layer-toggle" for="layer-highlights"><span class="swatch"><svg class="icon" aria-hidden="true"><use href="#i-highlight"/></svg></span><span>Highlights</span></label>
+<label class="tick-wrap"><input type="checkbox" id="layer-highlights" name="layer" value="highlights" checked><span class="tick" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span></label>
+</div><div class="layer-row" style="--sw:#1f5f75;--tint:#e1eef2">
+<label class="layer-toggle" for="layer-labels"><span class="swatch"><svg class="icon" aria-hidden="true"><use href="#i-label"/></svg></span><span>Labels</span></label>
+<label class="tick-wrap"><input type="checkbox" id="layer-labels" name="layer" value="labels" checked><span class="tick" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span></label>
+</div><div id="custom-layers"></div><button type="button" class="add-layer edit-only" id="add-layer"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add layer</button><p class="layer-note">Up to 2 layers of your own. Pick one in the toolbar’s Layer menu to draw on it.</p></fieldset><button type="button" class="download" id="download" title="Export visible layers from this floor as an editable SVG"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Export visible SVG</button><button type="button" class="download" id="save-copy" title="Save a standalone HTML editor with changes from all five floors" hidden>Save editable copy</button></div></aside>
 <div class="visually-hidden" id="announcement" aria-live="polite"></div>
 </main>
 <div id="shortcuts" popover aria-labelledby="shortcuts-title">
@@ -22087,8 +22111,8 @@ main.wrap{padding-bottom:28px}
       if (!button) {
         button=document.createElement('button');
         button.type='button';button.className='row-lock';button.append(icon('i-unlock'));
-        button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleLock(input.value);});
-        (input.closest('.tick-wrap') || input).before(button);
+        button.addEventListener('click',()=>toggleLock(input.value));
+        input.closest('.tick-wrap').before(button);
       }
       lockButtonState(button,input.value);
     }
