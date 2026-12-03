@@ -97,7 +97,8 @@
   --mb-line: var(--line) !important;
   --mb-focus: var(--orange) !important;
   grid-template-columns: minmax(0, 1fr) !important;
-  grid-auto-rows: auto !important;
+  /* 1fr rows all match the tallest card, so every card is the same size. */
+  grid-auto-rows: 1fr !important;
   /* Preserve DOM/keyboard order when filters change the collection. */
   grid-auto-flow: row;
 }
@@ -178,50 +179,12 @@
 @container projects (min-width: 560px) {
   .project-bento {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    grid-auto-rows: minmax(180px, auto) !important;
-  }
-  .project-bento .project-tile {
-    grid-row: span 2 !important;
-  }
-  .project-bento .project-tile:nth-child(3n + 1) {
-    grid-column: span 2 !important;
-  }
-  .project-tile:nth-child(3n + 1) .project-preview {
-    aspect-ratio: 3 / 1;
+    grid-auto-rows: minmax(374px, 1fr) !important;
   }
 }
 @container projects (min-width: 1000px) {
   .project-bento {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  }
-  .project-bento .project-tile:nth-child(n) {
-    grid-column: span 1 !important;
-  }
-  .project-tile:nth-child(n) .project-preview {
-    aspect-ratio: 16 / 10;
-  }
-  .project-bento .project-tile.project-tile--wide {
-    grid-column: span 2 !important;
-  }
-  .project-tile.project-tile--wide .project-preview {
-    aspect-ratio: 2.4 / 1;
-  }
-  .project-bento .project-tile--tall {
-    grid-row: span 4 !important;
-  }
-  .project-tile--tall .project-description {
-    display: flex;
-    flex-direction: column;
-  }
-  .project-tile--tall .project-preview {
-    flex: 1;
-    min-height: 240px;
-  }
-  .project-tile--tall .project-preview:has(.project-preview-portrait) .project-preview-landscape {
-    display: none;
-  }
-  .project-tile--tall .project-preview-portrait {
-    display: block;
   }
 }
 @media (prefers-reduced-motion: reduce) {

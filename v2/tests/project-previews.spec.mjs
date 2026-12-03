@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("project previews and varied cards fit desktop, tablet, phone, filters, and resized sidebars", async ({ page }) => {
+test("project previews and same-size cards fit desktop, tablet, phone, filters, and resized sidebars", async ({ page }) => {
   await mkdir(".impeccable/projects", { recursive: true });
   for (const width of [1440, 921, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
@@ -25,10 +25,9 @@ test("project previews and varied cards fit desktop, tablet, phone, filters, and
       return { x: r.x, right: r.right, width: Math.round(r.width), height: Math.round(r.height), clipped: el.querySelector(".project-card").scrollHeight > el.clientHeight + 2 };
     }));
     expect(bounds.every(r => r.x >= 0 && r.right <= width && !r.clipped)).toBe(true);
-    if (width >= 768) {
-      expect(new Set(bounds.map(r => r.width)).size).toBeGreaterThan(1);
-      expect(new Set(bounds.map(r => r.height)).size).toBeGreaterThan(1);
-    }
+    // Every card is the same size.
+    expect(new Set(bounds.map(r => r.width)).size).toBe(1);
+    expect(new Set(bounds.map(r => r.height)).size).toBe(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.evaluate(() => scrollTo(0, 0));
     await page.screenshot({ path: `.impeccable/projects/${width}.png`, fullPage: true });
