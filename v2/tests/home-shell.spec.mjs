@@ -187,11 +187,67 @@ test("every project preview has smaller copies and Home loads only those", async
   await expect(previews).toHaveCount(4);
   await previews.first().scrollIntoViewIfNeeded();
   await expect.poll(() => previews.first().evaluate((image) => image.currentSrc)).toMatch(/-480\.webp$/);
-  await expect(page.locator(".portrait-photo img")).toHaveJSProperty("complete", true);
-  expect(await page.locator(".portrait-photo img").evaluate((image) => image.naturalWidth)).toBe(360);
-  expect(loaded).toContain("/v2/assets/justin.webp");
-  expect(loaded).not.toContain("/v2/assets/justin.png");
+  const portrait = page.locator(".hero-portrait .portrait-photo img");
+  await expect(portrait).toHaveJSProperty("naturalWidth", 360);
+  const portraitRequests = loaded.filter((path) => /^\/v2\/assets\/justin[.-]/.test(path));
+  expect(portraitRequests).toEqual([await portrait.getAttribute("src")]);
+  expect(portraitRequests[0]).toMatch(/\.webp$/);
   expect(loaded.filter((path) => path.startsWith("/v2/assets/project-previews/") && path.endsWith(".jpg"))).toEqual([]);
+});
+
+test("each page load picks a starting portrait for Home and About", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    Math.random = () => Number(sessionStorage.getItem("portrait-random") ?? 0.1);
+  });
+  await page.goto("/?intro=0#/home");
+  const home = page.locator(".hero-portrait").getByRole("img", { name: "Justin Rogowski" });
+  for (const [random, filename] of [[0.1, "justin"], [0.5, "justin-library"], [0.9, "justin-plants"]]) {
+    await page.evaluate((value) => sessionStorage.setItem("portrait-random", value), random);
+    await page.reload();
+    await expect(home).toHaveAttribute("src", `/v2/assets/${filename}.webp`);
+    await expect(home).toHaveJSProperty("naturalWidth", 360);
+  }
+
+  await page.evaluate(() => sessionStorage.setItem("portrait-random", "0.1"));
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "About" }).click();
+  const about = page.locator(".about-portrait").getByRole("img", { name: "Justin Rogowski" });
+  await expect(about).toHaveAttribute("src", "/v2/assets/justin-plants.webp");
+});
+
+test("the portrait cycles every 15 seconds while it is in view", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.addInitScript(() => { Math.random = () => 0.1; });
+  await page.clock.install();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.goto("/?intro=0#/home");
+  const home = page.locator(".hero-portrait").getByRole("img", { name: "Justin Rogowski" });
+  await expect(home).toBeInViewport();
+  await page.clock.fastForward(14_900);
+  await expect(home).toHaveAttribute("src", "/v2/assets/justin.webp");
+
+  await page.clock.fastForward(200);
+  await expect(home).toHaveAttribute("src", "/v2/assets/justin-library.webp");
+  await page.clock.fastForward(15_000);
+  await expect(home).toHaveAttribute("src", "/v2/assets/justin-plants.webp");
+  await page.clock.fastForward(15_000);
+  await expect(home).toHaveAttribute("src", "/v2/assets/justin.webp");
+
+  await page.evaluate(() => window.scrollTo({ top: innerHeight, behavior: "instant" }));
+  await expect(home).not.toBeInViewport();
+  await page.clock.fastForward(16_000);
+  await expect(home).toHaveAttribute("src", "/v2/assets/justin.webp");
+
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "About" }).click();
+  const about = page.locator(".about-portrait").getByRole("img", { name: "Justin Rogowski" });
+  await expect(about).toBeInViewport();
+  await page.clock.fastForward(15_100);
+  await expect(about).toHaveAttribute("src", "/v2/assets/justin-library.webp");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("html")).toHaveAttribute("data-calm", "true");
+  await page.clock.fastForward(16_000);
+  await expect(about).toHaveAttribute("src", "/v2/assets/justin-library.webp");
 });
 
 test("the homepage font loads from V2's own assets", async ({ page }) => {

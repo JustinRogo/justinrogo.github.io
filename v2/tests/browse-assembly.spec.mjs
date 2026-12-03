@@ -355,7 +355,7 @@ test("Graphics places the About portrait and CliftonStrengths graphic", async ({
   await expect.poll(() => portrait.locator("img").first().evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
   const originalPortrait = await portrait.boundingBox();
   for (let frame = 0; frame < 80 && !await carried.count(); frame++) await page.clock.runFor(24);
-  await expect(carried.locator("img")).toHaveAttribute("src", "/v2/assets/justin.webp");
+  await expect(carried.locator("img")).toHaveAttribute("src", await portrait.locator("img").first().getAttribute("src"));
   await expect(portrait).toHaveAttribute("data-browse-graphic-in-flight", "");
   const during = await portrait.boundingBox();
   expect(during.width).toBeCloseTo(originalPortrait.width);

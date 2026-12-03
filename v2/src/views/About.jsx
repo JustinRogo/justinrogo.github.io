@@ -9,7 +9,7 @@ import DailyActivity from "../components/DailyActivity.jsx";
 import { AboutVine } from "../botanical/Flora.jsx";
 import { useBotanical } from "../botanical/siteStyle.js";
 
-export default function About({ effects, fine }) {
+export default function About({ portrait, effects, fine }) {
   const botanical = useBotanical();
   const intro = useRef(null);
   return (
@@ -22,7 +22,7 @@ export default function About({ effects, fine }) {
           </h1>
           <p>Libraries, systems, people. And an alarming number of browser tabs.</p>
         </div>
-        <ProfilePortrait className="about-portrait" wreath={false} />
+        <ProfilePortrait portrait={portrait} className="about-portrait" wreath={false} />
         <div className="about-intro-copy">
           <p className="large-copy">{profile.approach}</p>
           <div

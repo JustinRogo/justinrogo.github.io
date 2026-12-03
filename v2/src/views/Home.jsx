@@ -150,7 +150,7 @@ function FeaturedBento({ projects, effects, theme, fine }) {
 const TOPBAR_CLEARANCE = 77; // Matches --topbar-clearance in layout.css.
 const BELOW_EVENTS = 24;
 
-export default function Home({ projects, effects, theme, fine }) {
+export default function Home({ projects, portrait, effects, theme, fine }) {
   const [eventsColumn, eventsFit] = useFitsViewport(TOPBAR_CLEARANCE + BELOW_EVENTS);
   const style = useSiteStyle();
   return (
@@ -184,7 +184,7 @@ export default function Home({ projects, effects, theme, fine }) {
           </div>
           <AssembleReveal id="portrait">
             <div className="hero-portrait">
-              <ProfilePortrait orbits />
+              <ProfilePortrait portrait={portrait} orbits />
               <div className="portrait-contact-actions">
                 <a
                   href="#/tools?panel=booking"

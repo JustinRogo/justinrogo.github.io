@@ -17,6 +17,7 @@ import About from "./views/About.jsx";
 import More, { parseManifest } from "./views/More.jsx";
 import Settings from "./components/Settings.jsx";
 import Icon from "./components/Icon.jsx";
+import { usePortraitRotation } from "./components/ProfilePortrait.jsx";
 import { newTabNote } from "./components/UI.jsx";
 import PageBackground from "./components/PageBackground.jsx";
 import { useSidebarWidth } from "./components/SidebarResize.jsx";
@@ -99,6 +100,7 @@ function App() {
       : preferences.theme;
   const effects =
     !reduced && !preferences.calm && !highContrast && !forcedColors && visible;
+  const portrait = usePortraitRotation(main, effects && !settings, flow.visible);
   const projects = useResource("../data/pages.json", parseManifest);
   const weather = useResource(integrations.weather);
   const time = useClock();
@@ -161,6 +163,7 @@ function App() {
       home: (
         <Home
           projects={projects}
+          portrait={portrait}
           effects={effects && flow.visible.includes("home")}
           theme={theme}
           fine={fine}
@@ -183,7 +186,7 @@ function App() {
           params={flow.params.tools || emptyParams}
         />
       ),
-      about: <About effects={effects && flow.visible.includes("about")} fine={fine} />,
+      about: <About portrait={portrait} effects={effects && flow.visible.includes("about")} fine={fine} />,
       more: (
         <More
           weather={weather}
