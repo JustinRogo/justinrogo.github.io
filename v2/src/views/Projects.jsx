@@ -6,9 +6,14 @@ import ProjectCarousel from "../components/ProjectCarousel.jsx";
 import { LoadState } from "../components/UI.jsx";
 import MagicBento from "../vendor/MagicBento.jsx";
 
+// Library and UCPEA are both kinds of work, so Work lists them too.
 const inGroup = (project, group) =>
   group === "All" ||
-  (group === "UCPEA" ? project.path.includes("/UCPEA/") : groupOf(project) === group);
+  (group === "UCPEA"
+    ? project.path.includes("/UCPEA/")
+    : group === "Work"
+      ? ["Work", "Library"].includes(groupOf(project))
+      : groupOf(project) === group);
 
 export function setProjectParams(params, changes, replace = false) {
   const next = new URLSearchParams(params);
