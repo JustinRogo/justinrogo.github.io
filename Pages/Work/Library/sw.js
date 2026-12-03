@@ -1,7 +1,7 @@
 "use strict";
 
 const CACHE_PREFIX = "library-occupancy-heatmap";
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const APP_CACHE = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 const OFFLINE_PAGE = new URL("./heatmap.html", self.location).href;
 

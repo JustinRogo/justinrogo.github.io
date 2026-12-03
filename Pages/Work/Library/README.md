@@ -30,7 +30,7 @@ The Law Library Heatmap is a static, installable web application for recording p
 | Path | Purpose |
 | --- | --- |
 | [`heatmap.html`](heatmap.html) | Complete application UI, styles, count workflow, submission logic, import tools, playback, and analytics. |
-| [`manifest.webmanifest`](manifest.webmanifest) | Installable-app name, colors, start URL, display mode, and icon declarations. |
+| [`manifest.webmanifest`](manifest.webmanifest) | Installable-app name, colors, start URL, scope, display mode, and icon declarations. The scope is `./heatmap.html`, so the installed app does not take over links to other pages in this folder. |
 | [`sw.js`](sw.js) | Application-shell and floor-plan caching for offline use. |
 | [`icons/`](icons/) | SVG, 192 px, 512 px, and Apple touch icons. |
 | [`../../../Maps/`](../../../Maps/) | Floor-plan images named `1F.png` through `5F.png`. |

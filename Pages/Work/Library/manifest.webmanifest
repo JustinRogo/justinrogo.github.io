@@ -4,7 +4,7 @@
   "short_name": "Heatmap",
   "description": "Record and review where patrons are across five library floors, online or offline.",
   "start_url": "./heatmap.html",
-  "scope": "./",
+  "scope": "./heatmap.html",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone"],
   "orientation": "any",
