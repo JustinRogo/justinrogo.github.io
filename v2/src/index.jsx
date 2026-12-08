@@ -8,7 +8,7 @@ import {
   useScrolledFlag,
   useStored,
 } from "./hooks.js";
-import { integrations } from "./content.js";
+import { integrations, movedProjectPaths } from "./content.js";
 import { usePageFlow } from "./usePageFlow.js";
 import Home from "./views/Home.jsx";
 import Projects from "./views/Projects.jsx";
@@ -134,6 +134,8 @@ function App() {
     );
   useEffect(() => {
     if (!Array.isArray(saved)) setSaved([]);
+    else if (saved.some((path) => movedProjectPaths[path]))
+      setSaved([...new Set(saved.map((path) => movedProjectPaths[path] || path))]);
   }, [saved]);
   useLayoutEffect(() => {
     const id = { strengths: "cliftonstrengths", contact: "say-hello" }[

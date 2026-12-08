@@ -283,7 +283,7 @@ export default function Home({ projects, portrait, effects, theme, fine }) {
             glass
             headingProps={{ id: "home-slopcore-title" }}
             action={
-              <a href="/Pages/Personal/Slopcore.html" className="text-link">
+              <a href="/Pages/Personal/Slopcore/index.html" className="text-link">
                 Open Slopcore <Icon name="arrow" size={17} />
               </a>
             }

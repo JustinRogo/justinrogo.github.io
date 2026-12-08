@@ -617,7 +617,7 @@ test("the phone carousel fits and live reduced motion restores the static index 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".browse-assembly,.project-carousel")).toHaveCount(0);
   await expect(page.locator(".project-card").first()).toBeVisible();
-  await page.goto("/Pages/Personal/Slopcore.html");
+  await page.goto("/Pages/Personal/Slopcore/index.html");
   await expect(page.getByRole("heading", { name: "Slopcore", exact: true })).toBeVisible();
   await expect(page.locator(".browse-assembly")).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: "no-preference" });

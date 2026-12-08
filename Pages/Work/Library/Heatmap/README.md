@@ -2,9 +2,9 @@
 
 The Law Library Heatmap is a static, installable web application for recording patron locations across five library floors and reviewing where and when the library is busiest. It is built as a single HTML file with plain CSS and JavaScript, plus a web app manifest and service worker for installation and offline use.
 
-- Application: [`heatmap.html`](heatmap.html)
-- Live page: <https://justinrogo.github.io/Pages/Work/Library/heatmap.html>
-- Demo analytics: <https://justinrogo.github.io/Pages/Work/Library/heatmap.html?demo=1>
+- Application: [`index.html`](index.html)
+- Live page: <https://justinrogo.github.io/Pages/Work/Library/Heatmap/>
+- Demo analytics: <https://justinrogo.github.io/Pages/Work/Library/Heatmap/?demo=1>
 
 ## Features
 
@@ -29,16 +29,15 @@ The Law Library Heatmap is a static, installable web application for recording p
 
 | Path | Purpose |
 | --- | --- |
-| [`heatmap.html`](heatmap.html) | Complete application UI, styles, count workflow, submission logic, import tools, playback, and analytics. |
-| [`manifest.webmanifest`](manifest.webmanifest) | Installable-app name, colors, start URL, scope, display mode, and icon declarations. The scope is `./heatmap.html`, so the installed app does not take over links to other pages in this folder. |
+| [`index.html`](index.html) | Complete application UI, styles, count workflow, submission logic, import tools, playback, and analytics. |
+| [`manifest.webmanifest`](manifest.webmanifest) | Installable-app name, colors, start URL, scope, display mode, and icon declarations. The scope is this folder (`./`). The `id` stays `/Pages/Work/Library/heatmap.html`, the app's address before December 2026, so browsers treat existing installs as the same app. |
 | [`sw.js`](sw.js) | Application-shell and floor-plan caching for offline use. |
 | [`icons/`](icons/) | SVG, 192 px, 512 px, and Apple touch icons. |
-| [`../../../Maps/`](../../../Maps/) | Floor-plan images named `1F.png` through `5F.png`. |
-| [`Timeline_LawLib.html`](Timeline_LawLib.html) | Separate Law Library centennial timeline; it is not part of the heatmap application. |
+| [`../../../../Maps/`](../../../../Maps/) | Floor-plan images named `1F.png` through `5F.png`. |
 
 ## Run locally
 
-The application should be served over HTTP. Opening `heatmap.html` directly as a `file://` URL prevents normal service-worker and folder-access behavior.
+The application should be served over HTTP. Opening `index.html` directly as a `file://` URL prevents normal service-worker and folder-access behavior.
 
 From the repository root:
 
@@ -49,13 +48,13 @@ python -m http.server 8000
 Open:
 
 ```text
-http://localhost:8000/Pages/Work/Library/heatmap.html
+http://localhost:8000/Pages/Work/Library/Heatmap/
 ```
 
 To preview the analytics interface with generated sample sessions, add `?demo=1`:
 
 ```text
-http://localhost:8000/Pages/Work/Library/heatmap.html?demo=1
+http://localhost:8000/Pages/Work/Library/Heatmap/?demo=1
 ```
 
 Demo sessions exist only in memory and are not submitted. Stop the local server with <kbd>Ctrl</kbd>+<kbd>C</kbd>.
@@ -170,13 +169,13 @@ The application uses browser-local storage for the following data:
 | `localStorage` | `multi-floor-heatmap-embedded` | Current floor points, note, floors opened during this count (`visited`), and last update time. The `visited` list stays on the device and is not part of the submission. |
 | `localStorage` | `occupancy-heatmap-theme` | Selected dark, light, or OLED theme. |
 | IndexedDB | `heatmap-fs` | Previously selected directory handle, when supported. |
-| Cache Storage | `library-occupancy-heatmap-v2` | Application shell, icons, and floor plans. |
+| Cache Storage | `library-occupancy-heatmap-v5` (the number is `CACHE_VERSION` in `sw.js`) | Application shell, icons, and floor plans. |
 
 Clearing site data removes the saved draft, theme, remembered folder handle, and offline cache.
 
 ## Configuration
 
-All application configuration currently lives in [`heatmap.html`](heatmap.html).
+All application configuration currently lives in [`index.html`](index.html).
 
 ### Floor plans
 
@@ -197,13 +196,13 @@ Because this is a static client application, the endpoint URL and its signature 
 
 ### Analytics and app metadata
 
-- The Google Analytics measurement ID is configured near the top of `heatmap.html`.
+- The Google Analytics measurement ID is configured near the top of `index.html`.
 - PWA name, description, colors, start URL, and icons are configured in [`manifest.webmanifest`](manifest.webmanifest).
 - The browser theme-color metadata is updated when the user changes themes.
 
 ## Offline behavior and PWA installation
 
-The service worker pre-caches the page, manifest, icons, and five floor plans. Navigation to the heatmap uses a network-first strategy with the cached heatmap as its offline fallback; other pages in this folder load from the network without being cached. Same-origin application assets and files under `/Maps/` use a cache-first strategy.
+The service worker pre-caches the page, manifest, icons, and five floor plans. Navigation to the heatmap uses a network-first strategy with the cached heatmap as its offline fallback. The worker's scope is this folder, so it never handles the other Library pages. Same-origin application assets and files under `/Maps/` use a cache-first strategy.
 
 Requirements and limitations:
 
@@ -214,6 +213,14 @@ Requirements and limitations:
 - When cached assets change, increment `CACHE_VERSION` in `sw.js` before deployment.
 
 Installation is offered by supported browsers when the site meets their PWA criteria. Browser wording varies; look for **Install app**, **Add to Home Screen**, or the install icon in the address bar.
+
+### Old address (before December 2026)
+
+Until December 2026 the app was `Pages/Work/Library/heatmap.html`, with its worker at `Pages/Work/Library/sw.js`. That old worker's scope covered every Library page. Three things handle devices that still have it:
+
+- `Pages/Work/Library/sw.js` is now a stub. When a device checks for an update, the stub deletes caches `v1`–`v4`, redirects any load of the old address to this folder, and unregisters itself. Remove it after June 2027.
+- `404.html` forwards the old address here, with its query string and hash, once the stub is gone.
+- The manifest keeps the old `id`, so an installed copy updates to the new start URL and scope instead of becoming a second app. A draft saved in local storage carries over, because local storage belongs to the whole site.
 
 ## Privacy and data handling
 
@@ -238,7 +245,7 @@ The core interface uses standard browser features including Canvas, Pointer Even
 There is no build step or package dependency. Deploy the HTML file and its supporting assets without changing their relative paths. The host must:
 
 - serve the application over HTTPS;
-- preserve the lowercase filename `heatmap.html`;
+- keep the app in this folder, so its address, the manifest scope, and the service-worker scope stay `/Pages/Work/Library/Heatmap/`;
 - serve `.webmanifest`, JavaScript, SVG, PNG, and JSON files with appropriate content types;
 - keep the five floor plans available under `/Maps/`; and
 - allow the service worker to be served from the same origin as the page.

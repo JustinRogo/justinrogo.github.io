@@ -3,12 +3,12 @@ export const PAGE_TREE_FALLBACK = [
     title: 'For Fun',
     children: [
       { title: "Fable's Extent", href: 'https://justinrogo.github.io/Fableous/' },
-      { title: 'Murmuration', href: 'Pages/For Fun/Birds.html' },
-      { title: 'Game of Life - Ultimate Cosmos', href: 'Pages/For Fun/Game-of-Life.html' },
+      { title: 'Murmuration', href: 'Pages/For Fun/Birds/index.html' },
+      { title: 'Game of Life - Ultimate Cosmos', href: 'Pages/For Fun/Game-of-Life/index.html' },
       { title: 'Midnight Tarot', href: 'Pages/For Fun/Tarot/index.html' },
       { title: 'Web Crawler', href: 'Pages/For Fun/Spider/index.html' },
-      { title: 'Wave Function Collapse', href: 'Pages/For Fun/Wave-Function-Collapse.html' },
-      { title: 'UConn Law Library & IT - Multi-Gen Strategic Framework 2026', href: 'Pages/For Fun/StrategicFramework2.html' },
+      { title: 'Wave Function Collapse', href: 'Pages/For Fun/Wave-Function-Collapse/index.html' },
+      { title: 'UConn Law Library & IT - Multi-Gen Strategic Framework 2026', href: 'Pages/For Fun/Strategic-Framework/index.html' },
     ],
   },
   {
@@ -24,10 +24,10 @@ export const PAGE_TREE_FALLBACK = [
       {
         title: 'Library',
         children: [
-          { title: 'Front Desk Planner', href: 'Pages/Work/Library/Desk Planner/index.html' },
-          { title: 'Law Library Heatmap', href: 'Pages/Work/Library/heatmap.html' },
-          { title: 'UConn School of Law Library Centennial Timeline', href: 'Pages/Work/Library/Timeline_LawLib.html' },
-          { title: 'Law Library Floor Plans', href: 'Pages/Work/Library/floor-plans.html' },
+          { title: 'Front Desk Planner', href: 'Pages/Work/Library/Desk-Planner/index.html' },
+          { title: 'Law Library Heatmap', href: 'Pages/Work/Library/Heatmap/index.html' },
+          { title: 'UConn School of Law Library Centennial Timeline', href: 'Pages/Work/Library/Timeline/index.html' },
+          { title: 'Law Library Floor Plans', href: 'Pages/Work/Library/Floor-Plans/index.html' },
         ],
       },
       {

@@ -104,7 +104,7 @@
     }
   }
   function status(text) { $('status').textContent = text; }
-  function icon(name) { return `<svg class="icon" aria-hidden="true"><use href="Wave-Function-Collapse/icons.svg#${name}"/></svg>`; }
+  function icon(name) { return `<svg class="icon" aria-hidden="true"><use href="icons.svg#${name}"/></svg>`; }
   function sync() {
     const resolved = wave.resolved, percent = wave.complete ? 100 : Math.min(99, Math.round(resolved / wave.cells.length * 100));
     $('resolved').textContent = resolved.toLocaleString(); $('possibilities').textContent = wave.possibilities.toLocaleString();

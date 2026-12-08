@@ -1,8 +1,8 @@
 [
   {
-    "path": "Pages/Personal/Slopcore.html",
-    "image": "personal-slopcore.jpg",
-    "url": "http://127.0.0.1:57436/Pages/Personal/Slopcore.html",
+    "path": "Pages/Personal/Slopcore/index.html",
+    "image": "personal-slopcore-index.jpg",
+    "url": "http://127.0.0.1:57436/Pages/Personal/Slopcore/index.html",
     "captured": "2026-11-30T15:34:05.487Z"
   },
   {
@@ -18,15 +18,15 @@
     "captured": "2026-11-04T05:20:37.032Z"
   },
   {
-    "path": "Pages/For Fun/Birds.html",
-    "image": "for-fun-birds.jpg",
-    "url": "http://127.0.0.1:4392/Pages/For%20Fun/Birds.html",
+    "path": "Pages/For Fun/Birds/index.html",
+    "image": "for-fun-birds-index.jpg",
+    "url": "http://127.0.0.1:4392/Pages/For%20Fun/Birds/index.html",
     "captured": "2026-11-04T05:20:40.134Z"
   },
   {
-    "path": "Pages/For Fun/Game-of-Life.html",
-    "image": "for-fun-game-of-life.jpg",
-    "url": "http://127.0.0.1:4392/Pages/For%20Fun/Game-of-Life.html",
+    "path": "Pages/For Fun/Game-of-Life/index.html",
+    "image": "for-fun-game-of-life-index.jpg",
+    "url": "http://127.0.0.1:4392/Pages/For%20Fun/Game-of-Life/index.html",
     "captured": "2026-11-04T05:20:43.441Z"
   },
   {
@@ -37,10 +37,10 @@
     "captured": "2026-11-17T05:32:18.360Z"
   },
   {
-    "path": "Pages/For Fun/StrategicFramework2.html",
-    "image": "for-fun-strategicframework2.jpg",
-    "portraitImage": "for-fun-strategicframework2-portrait.jpg",
-    "url": "http://127.0.0.1:4392/Pages/For%20Fun/StrategicFramework2.html",
+    "path": "Pages/For Fun/Strategic-Framework/index.html",
+    "image": "for-fun-strategic-framework-index.jpg",
+    "portraitImage": "for-fun-strategic-framework-index-portrait.jpg",
+    "url": "http://127.0.0.1:4392/Pages/For%20Fun/Strategic-Framework/index.html",
     "captured": "2026-11-04T05:20:46.931Z"
   },
   {
@@ -50,33 +50,33 @@
     "captured": "2026-11-04T05:20:49.604Z"
   },
   {
-    "path": "Pages/For Fun/Wave-Function-Collapse.html",
-    "image": "for-fun-wave-function-collapse.jpg",
-    "url": "http://127.0.0.1:4392/Pages/For%20Fun/Wave-Function-Collapse.html",
+    "path": "Pages/For Fun/Wave-Function-Collapse/index.html",
+    "image": "for-fun-wave-function-collapse-index.jpg",
+    "url": "http://127.0.0.1:4392/Pages/For%20Fun/Wave-Function-Collapse/index.html",
     "captured": "2026-11-04T05:20:52.337Z"
   },
   {
-    "path": "Pages/Work/Library/Desk Planner/index.html",
+    "path": "Pages/Work/Library/Desk-Planner/index.html",
     "image": "work-library-desk-planner-index.jpg",
-    "url": "http://127.0.0.1:4392/Pages/Work/Library/Desk%20Planner/index.html",
+    "url": "http://127.0.0.1:4392/Pages/Work/Library/Desk-Planner/index.html",
     "captured": "2026-11-04T05:20:54.822Z"
   },
   {
-    "path": "Pages/Work/Library/heatmap.html",
-    "image": "work-library-heatmap.jpg",
-    "url": "http://127.0.0.1:4392/Pages/Work/Library/heatmap.html",
+    "path": "Pages/Work/Library/Heatmap/index.html",
+    "image": "work-library-heatmap-index.jpg",
+    "url": "http://127.0.0.1:4392/Pages/Work/Library/Heatmap/index.html",
     "captured": "2026-11-04T05:20:57.234Z"
   },
   {
-    "path": "Pages/Work/Library/Timeline_LawLib.html",
-    "image": "work-library-timeline-lawlib.jpg",
-    "url": "http://127.0.0.1:4392/Pages/Work/Library/Timeline_LawLib.html",
+    "path": "Pages/Work/Library/Timeline/index.html",
+    "image": "work-library-timeline-index.jpg",
+    "url": "http://127.0.0.1:4392/Pages/Work/Library/Timeline/index.html",
     "captured": "2026-11-04T05:21:00.375Z"
   },
   {
-    "path": "Pages/Work/Library/floor-plans.html",
-    "image": "work-library-floor-plans.jpg",
-    "url": "http://127.0.0.1:4392/Pages/Work/Library/floor-plans.html",
+    "path": "Pages/Work/Library/Floor-Plans/index.html",
+    "image": "work-library-floor-plans-index.jpg",
+    "url": "http://127.0.0.1:4392/Pages/Work/Library/Floor-Plans/index.html",
     "captured": "2026-12-03T21:21:56.413Z"
   },
   {
