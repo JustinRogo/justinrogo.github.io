@@ -2,7 +2,7 @@
   "version": 2,
   "pages": [
     {
-      "path": "Pages/Personal/Slopcore.html",
+      "path": "Pages/Personal/Slopcore/index.html",
       "title": "Slopcore",
       "group": "For Fun",
       "category": "Music",
@@ -22,13 +22,13 @@
       "description": "Watch neon spiders crawl Wikipedia and restyle everything they touch."
     },
     {
-      "path": "Pages/For Fun/Birds.html",
+      "path": "Pages/For Fun/Birds/index.html",
       "title": "Murmuration",
       "category": "Simulation",
       "description": "An evolving flocking ecosystem: predators and prey hunt, breed, and pass on their genes across a dusk sky."
     },
     {
-      "path": "Pages/For Fun/Game-of-Life.html",
+      "path": "Pages/For Fun/Game-of-Life/index.html",
       "title": "Game of Life - Ultimate Cosmos",
       "category": "Interactive Experiment",
       "description": "Explore Conway's Game of Life in a customizable cosmic sandbox."
@@ -41,7 +41,7 @@
       "href": "https://justinrogo.github.io/Fableous/"
     },
     {
-      "path": "Pages/For Fun/StrategicFramework2.html",
+      "path": "Pages/For Fun/Strategic-Framework/index.html",
       "title": "Multi-Gen Strategic Framework",
       "category": "Experiment",
       "description": "Chat, take this plan and make it brainrot."
@@ -53,31 +53,31 @@
       "description": "Do the fates care if the cards are digital?"
     },
     {
-      "path": "Pages/For Fun/Wave-Function-Collapse.html",
+      "path": "Pages/For Fun/Wave-Function-Collapse/index.html",
       "title": "Wave Function Collapse",
       "category": "Generative Playground",
       "description": "Generate circuits, islands, and ribbons, or paint a sample to create your own patterns."
     },
     {
-      "path": "Pages/Work/Library/Desk Planner/index.html",
+      "path": "Pages/Work/Library/Desk-Planner/index.html",
       "title": "Front Desk Planner",
       "category": "Planning Tool",
       "description": "Coordinate front desk coverage and visualize staffing assignments."
     },
     {
-      "path": "Pages/Work/Library/heatmap.html",
+      "path": "Pages/Work/Library/Heatmap/index.html",
       "title": "Law Library Heatmap",
       "category": "Dashboard",
       "description": "Record where patrons are while walking through the Law Library."
     },
     {
-      "path": "Pages/Work/Library/Timeline_LawLib.html",
+      "path": "Pages/Work/Library/Timeline/index.html",
       "title": "UConn School of Law Library Centennial Timeline",
       "category": "Interactive Timeline",
       "description": "Browse milestones from the UConn School of Law Library's history."
     },
     {
-      "path": "Pages/Work/Library/floor-plans.html",
+      "path": "Pages/Work/Library/Floor-Plans/index.html",
       "title": "Law Library Floor Plans",
       "category": "Interactive Map",
       "description": "Explore and annotate the Thomas J. Meskill Law Library's floor plans, floor by floor."

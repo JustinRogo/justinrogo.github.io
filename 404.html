@@ -15,6 +15,45 @@
             location.search +
             location.hash,
         );
+
+      // In December 2026 every page under /Pages/ moved into a folder of its
+      // own. Forward the old addresses, keeping the query string and hash.
+      // An entry ending in "/" moves everything under that folder.
+      (() => {
+        const moved = [
+          ["/Pages/For Fun/Birds.html", "/Pages/For Fun/Birds/"],
+          ["/Pages/For Fun/Game-of-Life.html", "/Pages/For Fun/Game-of-Life/"],
+          ["/Pages/For Fun/StrategicFramework2.html", "/Pages/For Fun/Strategic-Framework/"],
+          ["/Pages/For Fun/Wave-Function-Collapse.html", "/Pages/For Fun/Wave-Function-Collapse/"],
+          ["/Pages/For Fun/generic marketing page/", "/Pages/For Fun/Generic-Marketing-Page/"],
+          ["/Pages/Personal/Slopcore.html", "/Pages/Personal/Slopcore/"],
+          ["/Pages/Personal/Lyric-Videos/", "/Pages/Personal/Slopcore/"],
+          ["/Pages/Work/Library/heatmap.html", "/Pages/Work/Library/Heatmap/"],
+          ["/Pages/Work/Library/Timeline_LawLib.html", "/Pages/Work/Library/Timeline/"],
+          ["/Pages/Work/Library/floor-plans.html", "/Pages/Work/Library/Floor-Plans/"],
+          ["/Pages/Work/Library/Desk Planner/", "/Pages/Work/Library/Desk-Planner/"],
+        ];
+        let path;
+        try {
+          path = decodeURIComponent(location.pathname);
+        } catch {
+          return;
+        }
+        for (const [from, to] of moved) {
+          let next;
+          if (path === from) next = to;
+          else if (from.endsWith("/") && path === from.slice(0, -1)) next = to;
+          else if (from.endsWith("/") && path.startsWith(from))
+            next = to + path.slice(from.length);
+          if (!next) continue;
+          location.replace(
+            next.split("/").map(encodeURIComponent).join("/") +
+              location.search +
+              location.hash,
+          );
+          return;
+        }
+      })();
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script>

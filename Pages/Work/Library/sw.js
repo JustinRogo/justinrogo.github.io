@@ -1,86 +1,34 @@
 "use strict";
 
-const CACHE_PREFIX = "library-occupancy-heatmap";
-const CACHE_VERSION = "v4";
-const APP_CACHE = `${CACHE_PREFIX}-${CACHE_VERSION}`;
-const OFFLINE_PAGE = new URL("./heatmap.html", self.location).href;
+// The Law Library Heatmap moved from /Pages/Work/Library/heatmap.html to
+// /Pages/Work/Library/Heatmap/ in December 2026. Devices that opened or
+// installed it still run the old worker registered here, whose scope covers
+// every page in the Library folder. This file replaces that worker. It:
+// - deletes the old heatmap caches (version v4 and earlier; the new worker
+//   uses v5 and up, so its cache is left alone),
+// - sends loads of the old heatmap address to the new one, with the query
+//   string and hash,
+// - unregisters itself, so the Library pages go straight to the network.
+// 404.html also forwards the old address. Remove this file after June 2027.
 
-const APP_SHELL = [
-  "./heatmap.html",
-  "./manifest.webmanifest",
-  "./icons/icon.svg",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/apple-touch-icon.png",
-  "../../../Maps/1F.png",
-  "../../../Maps/2F.png",
-  "../../../Maps/3F.png",
-  "../../../Maps/4F.png",
-  "../../../Maps/5F.png"
-];
+const OLD_CACHES = /^library-occupancy-heatmap-v[1-4]$/;
+const oldPage = new URL("./heatmap.html", self.location).pathname;
+const newPage = new URL("./Heatmap/", self.location).pathname;
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(APP_CACHE)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
-  );
-});
+self.addEventListener("install", () => self.skipWaiting());
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== APP_CACHE)
-          .map((key) => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter((name) => OLD_CACHES.test(name)).map((name) => caches.delete(name)));
+    await self.registration.unregister();
+  })());
 });
 
-async function networkFirstPage(request) {
-  const cache = await caches.open(APP_CACHE);
-  try {
-    const response = await fetch(request);
-    if (response.ok) await cache.put(OFFLINE_PAGE, response.clone());
-    return response;
-  } catch {
-    return cache.match(OFFLINE_PAGE, { ignoreSearch: true });
-  }
-}
-
-async function cacheFirst(request) {
-  const cached = await caches.match(request, { ignoreSearch: true });
-  if (cached) return cached;
-
-  const response = await fetch(request);
-  if (response.ok) {
-    const cache = await caches.open(APP_CACHE);
-    await cache.put(request, response.clone());
-  }
-  return response;
-}
-
 self.addEventListener("fetch", (event) => {
-  const { request } = event;
-  if (request.method !== "GET") return;
-
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (request.mode === "navigate") {
-    // Only the heatmap is cached as the offline page. Other pages in this
-    // folder (floor plans, timeline, desk planner) go straight to the network,
-    // so they never overwrite the heatmap's offline copy.
-    if (url.pathname === new URL(OFFLINE_PAGE).pathname) {
-      event.respondWith(networkFirstPage(request));
-    }
-    return;
-  }
-
-  const scopePath = new URL("./", self.location.href).pathname;
-  if (url.pathname.startsWith(scopePath) || url.pathname.includes("/Maps/")) {
-    event.respondWith(cacheFirst(request));
-  }
+  if (event.request.mode !== "navigate") return;
+  const url = new URL(event.request.url);
+  if (url.pathname !== oldPage) return;
+  url.pathname = newPage;
+  event.respondWith(Response.redirect(url.href, 302));
 });

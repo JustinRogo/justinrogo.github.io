@@ -72,7 +72,7 @@ test("all manifest destinations survive, with filtering, direct title links and 
     .click();
   await expect(page.locator(".project-description")).toHaveAttribute(
     "href",
-    "../Pages/For%20Fun/Wave-Function-Collapse.html",
+    "../Pages/For%20Fun/Wave-Function-Collapse/index.html",
   );
   await expect(page.locator(".project-description")).toHaveAttribute(
     "target",

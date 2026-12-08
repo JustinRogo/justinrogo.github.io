@@ -94,9 +94,23 @@ export const groupOf = (project) =>
 export const projectHref = (project) =>
   project.href ||
   `../${project.path.split("/").map(encodeURIComponent).join("/")}`;
+// Every page under Pages/ moved into its own folder in December 2026. Saved
+// projects are stored by path, so old saves are rewritten to the new paths.
+// 404.html forwards the old addresses themselves.
+export const movedProjectPaths = {
+  "Pages/For Fun/Birds.html": "Pages/For Fun/Birds/index.html",
+  "Pages/For Fun/Game-of-Life.html": "Pages/For Fun/Game-of-Life/index.html",
+  "Pages/For Fun/StrategicFramework2.html": "Pages/For Fun/Strategic-Framework/index.html",
+  "Pages/For Fun/Wave-Function-Collapse.html": "Pages/For Fun/Wave-Function-Collapse/index.html",
+  "Pages/Personal/Slopcore.html": "Pages/Personal/Slopcore/index.html",
+  "Pages/Work/Library/heatmap.html": "Pages/Work/Library/Heatmap/index.html",
+  "Pages/Work/Library/Timeline_LawLib.html": "Pages/Work/Library/Timeline/index.html",
+  "Pages/Work/Library/floor-plans.html": "Pages/Work/Library/Floor-Plans/index.html",
+  "Pages/Work/Library/Desk Planner/index.html": "Pages/Work/Library/Desk-Planner/index.html",
+};
 export const featuredPaths = [
   "Pages/Work/cgs/index.html",
-  "Pages/Work/Library/heatmap.html",
+  "Pages/Work/Library/Heatmap/index.html",
   "Pages/Updates/index.html",
   "Pages/For Fun/Tarot/index.html",
 ];
@@ -106,7 +120,7 @@ export const projectTitles = {
   "Pages/For Fun/Tarot/index.html": "Midnight Tarot",
 };
 export const projectDescriptions = {
-  "Pages/Personal/Slopcore.html": "The genre of fully AI generated content",
+  "Pages/Personal/Slopcore/index.html": "The genre of fully AI generated content",
   "Pages/Updates/index.html": "AI News and updates micro blog",
 };
 export function catalogUrl(type, query) {

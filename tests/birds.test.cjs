@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.join(__dirname, '../Pages/For Fun/Birds.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '../Pages/For Fun/Birds/index.html'), 'utf8');
 const source = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].at(-1)[1];
 
 function setup(script = source) {
@@ -173,7 +173,7 @@ if (process.argv.includes('--benchmark')) {
     const {execFileSync} = require('node:child_process');
     const originalHtml = process.env.BIRDS_BASELINE
         ? fs.readFileSync(process.env.BIRDS_BASELINE, 'utf8')
-        : execFileSync('git', ['show', 'HEAD:Pages/For Fun/Birds.html'], {encoding: 'utf8'});
+        : execFileSync('git', ['show', 'HEAD:Pages/For Fun/Birds/index.html'], {encoding: 'utf8'});
     const original = [...originalHtml.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].at(-1)[1];
     for (const count of [250, 800, 1500]) {
         const result = {};
