@@ -38,7 +38,18 @@ function element(tag, text, className) {
   if (className) node.className = className;
   return node;
 }
-export function renderEmbed(embed, { editor = false } = {}) {
+function sourceTitle(embed, url) {
+  const isPdf = /\.pdf$/i.test(url.pathname);
+  const title = embed.title.trim();
+  if (!title || title === url.hostname || title === url.href) {
+    if (url.origin === 'https://assets.claude.com' && url.pathname === '/0cb09418f04d09baf72922e53a3f17383ef838c9.pdf') {
+      return 'Anthropic’s workplace AI report (PDF)';
+    }
+    return isPdf ? `PDF from ${url.hostname}` : url.hostname;
+  }
+  return isPdf && !/\bPDF\b/i.test(title) ? `${title} (PDF)` : title;
+}
+export function renderEmbed(embed, { editor = false, source = false } = {}) {
   const wrap = element('div', null, 'post-embed');
   const video = embed.kind === 'youtube' ? youtubeVideo(embed.url) : null;
   if (video && !editor) {
@@ -54,6 +65,12 @@ export function renderEmbed(embed, { editor = false } = {}) {
     const fallback = element('a', 'Watch on YouTube', 'video-fallback');
     fallback.href = embed.url; fallback.target = '_blank'; fallback.rel = 'noopener noreferrer';
     wrap.append(fallback);
+    return wrap;
+  }
+  if (source) {
+    const link = element('a', sourceTitle(embed, new URL(embed.url)));
+    link.href = embed.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    wrap.append(link);
     return wrap;
   }
   const card = element('a', null, 'link-preview');
@@ -72,10 +89,10 @@ export function renderEmbed(embed, { editor = false } = {}) {
   card.append(content); wrap.append(card);
   return wrap;
 }
-export function upgradeEmbeds(container) {
+export function upgradeEmbeds(container, options) {
   for (const figure of container.querySelectorAll('figure[data-update-embed]')) {
     const embed = readEmbed(figure);
-    if (embed) figure.replaceWith(renderEmbed(embed));
+    if (embed) figure.replaceWith(renderEmbed(embed, options));
     else figure.remove();
   }
 }

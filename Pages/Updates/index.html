@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="AI notes, projects, and discoveries from Justin Rogowski. Read recent posts and join the conversation.">
-  <meta name="theme-color" content="#070d1e">
+  <meta name="theme-color" content="#0d1422">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>AI Corner · Justin Rogowski</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -16,11 +16,11 @@
   <script defer src="/Pages/Updates/vendor/quill.js"></script>
   <script type="module" src="/Pages/Updates/updates.js"></script>
 </head>
-<body>
-  <a class="skip-link" href="#feed">Skip to AI posts</a>
+<body class="updates-page">
+  <a class="skip-link" href="#feed">Skip to content</a>
   <div class="site-wrap">
     <header class="site-header">
-      <a class="site-name" href="/">Justin Rogowski<span class="breadcrumb">/ AI Corner</span></a>
+      <a class="site-name" href="/">Justin Rogowski</a>
       <div class="header-actions">
         <button id="theme-toggle" class="quiet-button" type="button" aria-label="Switch to light theme">Light theme</button>
         <button id="sign-in" class="outline-button" type="button">Sign in</button>
@@ -29,10 +29,10 @@
     </header>
     <div id="preview-banner" class="preview-banner" hidden>Preview mode · Example posts and local-only edits. Nothing here is published.</div>
     <main>
-      <section class="page-heading" aria-labelledby="page-title">
-        <div><h1 id="page-title">AI Corner</h1><p>AI notes, projects, and discoveries worth sharing.</p></div>
+      <div class="page-heading">
+        <div id="index-intro"><h1 id="page-title">AI Corner</h1><p>AI notes, projects, and discoveries worth sharing.</p></div>
         <button id="write-post" class="primary-button" type="button" hidden>Write an update <span aria-hidden="true">↗</span></button>
-      </section>
+      </div>
       <p id="notice" class="notice" role="status" hidden></p>
       <div class="page-layout">
         <div class="feed-column">
@@ -66,7 +66,7 @@
               </section>
               <details class="post-options"><summary>Post options</summary>
                 <label for="post-excerpt">Preview text <span class="optional">(optional)</span></label>
-                <textarea id="post-excerpt" maxlength="500" rows="2" placeholder="A short preview for Confluence and RSS. Otherwise, one is made from the post."></textarea>
+                <textarea id="post-excerpt" maxlength="500" rows="2" placeholder="A short summary for the AI Corner feed, Confluence, and RSS. Otherwise, one is made from the post."></textarea>
                 <label class="check-label"><input id="post-pinned" type="checkbox"> Pin this post</label>
                 <label class="check-label"><input id="post-comments" type="checkbox" checked> Allow comments</label>
               </details>

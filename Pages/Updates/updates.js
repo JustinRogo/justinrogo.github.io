@@ -50,25 +50,60 @@ function sanitizedBody(body) {
   div.querySelectorAll('img').forEach(img => { img.loading = 'lazy'; });
   return div;
 }
-function safeBody(body) {
+function articleBody(body) {
   const div = sanitizedBody(body);
-  upgradeEmbeds(div);
+  upgradeEmbeds(div, { source: true });
   const content = node('div', null, 'post-content');
   const embeds = [...div.querySelectorAll('.post-embed')];
   if (!embeds.length) return div;
-  const media = node('aside', null, 'post-media');
-  media.setAttribute('aria-label', 'Related videos and links');
-  media.append(...embeds);
-  if (div.textContent.trim() || div.querySelector('img')) {
-    content.classList.add('has-media');
-    content.append(div);
+  const sources = node('section', null, 'post-sources');
+  const heading = node('h2', 'Sources');
+  const list = node('ul');
+  for (const embed of embeds) {
+    const item = node('li');
+    item.append(embed);
+    list.append(item);
   }
-  content.append(media);
+  sources.append(heading, list);
+  if (div.textContent.trim() || div.querySelector('img')) content.append(div);
+  content.append(sources);
   return content;
+}
+function postSummary(post) {
+  const excerpt = post.excerpt?.trim();
+  let text = excerpt || [...sanitizedBody(post.body).childNodes]
+    .map(block => block.textContent.trim()).join(' ').replace(/\s+/g, ' ').trim();
+  // Older automatically generated excerpts were cut at 260 characters, sometimes mid-sentence.
+  if (excerpt?.length === 260 && !/[.!?…]$/.test(excerpt)) {
+    const complete = excerpt.match(/^.*[.!?](?=\s)/)?.[0];
+    if (complete?.length > 120) text = complete;
+  }
+  if (text === post.title) return '';
+  if (text.startsWith(`${post.title} `)) text = text.slice(post.title.length).trimStart();
+  if (text.length <= 320) return text;
+  const end = text.lastIndexOf(' ', 320);
+  return `${text.slice(0, end > 250 ? end : 320)}…`;
+}
+function openLocally(link, navigate) {
+  link.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigate();
+  });
+}
+function syncPageLayout() {
+  const detail = state.view === 'published' && currentPostId() !== null;
+  document.body.classList.toggle('article-view', detail);
+  $('#index-intro').hidden = detail;
+  $('.page-heading').hidden = detail && !state.author;
+  $('#feed').setAttribute('aria-label', detail ? 'Article' : 'AI Corner posts');
+}
+function currentPostId() {
+  return new URLSearchParams(location.search).get('post') || null;
 }
 function empty(title, message, retry) {
   const div = node('div', null, 'empty-state');
-  div.append(node('h2', title), node('p', message));
+  div.append(node(document.body.classList.contains('article-view') ? 'h1' : 'h2', title), node('p', message));
   if (retry) div.append(button('Try again', () => loadFeed(), 'outline-button'));
   return div;
 }
@@ -87,12 +122,21 @@ function syncControls() {
 let feedRequest = 0;
 async function loadFeed(append = false) {
   const requestId = ++feedRequest;
-  $('#feed').setAttribute('aria-busy', 'true');
+  syncPageLayout();
+  const feed = $('#feed');
+  const id = state.view === 'published' ? currentPostId() : null;
+  feed.setAttribute('aria-busy', 'true');
   $('#load-more').hidden = true;
-  if (!append) { state.offset = 0; state.posts = []; }
+  if (!append) {
+    state.offset = 0;
+    state.posts = [];
+    if ((feed.dataset.post || null) !== id) {
+      feed.replaceChildren(node('p', 'Loading updates…', 'empty-state'));
+      feed.dataset.post = id || '';
+    }
+  }
   try {
     if (state.view === 'moderation') { document.title = 'Comment queue · AI Corner · Justin Rogowski'; await renderModeration(); return; }
-    const id = new URLSearchParams(location.search).get('post');
     let data;
     if (preview) {
       let posts = previewData.filter(p => p.status === (state.view === 'drafts' ? 'draft' : 'published'));
@@ -104,19 +148,25 @@ async function loadFeed(append = false) {
     }
     if (requestId !== feedRequest) return;
     state.posts = append ? [...state.posts, ...data.posts] : data.posts;
-    const feed = $('#feed');
     feed.replaceChildren();
-    if (id && state.view === 'published') {
-      const back = node('a', 'Back to all updates', 'back-link');
+    if (id) {
+      const back = node('a', '← AI Corner', 'back-link');
       back.href = `/updates${preview ? '?preview=1' : ''}`;
-      back.addEventListener('click', event => { event.preventDefault(); history.pushState({}, '', back.href); loadFeed(); });
+      openLocally(back, async () => {
+        history.pushState({}, '', back.href);
+        await loadFeed();
+        const title = document.getElementById(`post-${id}`)?.querySelector('.post-title a');
+        (title || $('#feed')).focus();
+      });
       feed.append(back);
     }
     if (!state.posts.length) feed.append(empty(
       id ? 'Post not found' : state.view === 'drafts' ? 'No drafts yet' : 'No updates yet',
       id ? 'This post may have been removed or is no longer published.' : state.view === 'drafts' ? 'Save an unfinished update here, then publish it when it is ready.' : 'New posts will appear here. Check back soon.'
     ));
-    for (const post of state.posts) feed.append(renderPost(post, Boolean(id)));
+    state.posts.forEach((post, index) => feed.append(renderPost(post, {
+      expanded: Boolean(id), featured: !id && state.view === 'published' && index === 0
+    })));
     $('#load-more').hidden = !data.hasMore;
     state.offset = state.posts.length;
     document.title = id && state.posts[0] ? `${state.posts[0].title} · Justin Rogowski` : state.view === 'drafts' ? 'Drafts · AI Corner · Justin Rogowski' : 'AI Corner · Justin Rogowski';
@@ -127,8 +177,10 @@ async function loadFeed(append = false) {
     if (requestId === feedRequest) $('#feed').setAttribute('aria-busy', 'false');
   }
 }
-function renderPost(post, expanded) {
+function renderPost(post, { expanded, featured }) {
   const article = node('article', null, 'post');
+  article.classList.toggle('post-full', expanded);
+  article.classList.toggle('post-featured', featured);
   article.id = `post-${post.id}`;
   const meta = node('div', null, 'post-meta');
   const time = node('time', date(post.published_at || post.updated_at));
@@ -136,27 +188,33 @@ function renderPost(post, expanded) {
   meta.append(time);
   if (post.pinned) meta.append(node('span', 'Pinned', 'pin-label'));
   if (post.status === 'draft') meta.append(node('span', 'Draft · only you can see this', 'draft-label'));
-  const heading = node('h2', null, 'post-title');
-  const link = node('a', post.title);
-  link.href = postUrl(post.id);
-  if (post.status === 'draft') link.addEventListener('click', event => { event.preventDefault(); openComposer(post); });
-  else link.addEventListener('click', event => { event.preventDefault(); openPost(post.id); });
-  heading.append(link);
-  article.append(meta, heading, safeBody(post.body));
-  const actions = node('div', null, 'post-actions');
-  if (post.status === 'published' && !expanded) {
-    const discuss = node('a', post.comments_enabled ? 'Read & comment' : 'Open post');
-    discuss.href = postUrl(post.id);
-    discuss.addEventListener('click', event => { event.preventDefault(); openPost(post.id); });
-    actions.append(discuss);
+  const heading = node(expanded ? 'h1' : 'h2', expanded ? post.title : null, 'post-title');
+  if (expanded) {
+    heading.tabIndex = -1;
+    article.append(meta, heading, articleBody(post.body));
+  } else {
+    const link = node('a', post.title);
+    link.href = postUrl(post.id);
+    openLocally(link, () => post.status === 'draft' ? openComposer(post) : openPost(post.id));
+    heading.append(link);
+    article.append(meta, heading);
+    const summary = postSummary(post);
+    if (summary) article.append(node('p', summary, 'post-summary'));
   }
-  if (post.status === 'published') actions.append(button('Copy link', () => copyText(new URL(postUrl(post.id), location.origin).href, 'Post link copied.')));
+  const actions = node('div', null, 'post-actions');
+  if (featured) {
+    const read = node('a', 'Read post', 'primary-button');
+    read.href = postUrl(post.id);
+    openLocally(read, () => openPost(post.id));
+    actions.append(read);
+  }
+  if (expanded) actions.append(button('Copy link', () => copyText(new URL(postUrl(post.id), location.origin).href, 'Post link copied.')));
   if (state.author) {
     const authorActions = node('div', null, 'post-author-actions');
     authorActions.append(button('Edit', () => openComposer(post)), button('Delete', () => removePost(post)));
     actions.append(authorActions);
   }
-  article.append(actions);
+  if (actions.childElementCount) article.append(actions);
   if (expanded && post.status === 'published') {
     const discussion = node('section', null, 'discussion');
     discussion.setAttribute('aria-label', 'Comments');
@@ -165,17 +223,21 @@ function renderPost(post, expanded) {
   }
   return article;
 }
-function openPost(id) {
+async function openPost(id) {
   state.view = 'published';
   history.pushState({}, '', postUrl(id));
   syncControls();
-  loadFeed().then(() => $('#feed').focus({ preventScroll: true }));
+  await loadFeed();
+  if (currentPostId() === id) {
+    ($('.post-full .post-title') || $('#feed')).focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
 }
 async function loadComments(post, target) {
-  target.replaceChildren(node('h3', 'Conversation'), node('p', 'Loading comments…', 'field-help'));
+  target.replaceChildren(node('h2', 'Conversation'), node('p', 'Loading comments…', 'field-help'));
   try {
     const { comments } = preview ? { comments: previewComments.get(post.id) || [] } : await api('comments', { query: { post: post.id } });
-    target.replaceChildren(node('h3', 'Conversation'));
+    target.replaceChildren(node('h2', 'Conversation'));
     if (!comments.length) target.append(node('p', 'No comments yet.', 'field-help'));
     comments.forEach(comment => {
       const div = node('div', null, 'comment');
@@ -225,7 +287,7 @@ async function loadComments(post, target) {
     });
     target.append(form);
   } catch (error) {
-    target.replaceChildren(node('h3', 'Conversation'), node('p', error.message, 'field-help'), button('Try again', () => loadComments(post, target), 'outline-button'));
+    target.replaceChildren(node('h2', 'Conversation'), node('p', error.message, 'field-help'), button('Try again', () => loadComments(post, target), 'outline-button'));
   }
 }
 async function renderModeration() {
@@ -464,6 +526,7 @@ let light = false;
 try { light = localStorage.getItem('updates-theme') === 'light'; } catch { /* Optional preference. */ }
 function applyTheme() {
   document.body.classList.toggle('light', light);
+  $('meta[name="theme-color"]').content = getComputedStyle(document.body).getPropertyValue('--bg').trim();
   $('#theme-toggle').textContent = light ? 'Dark theme' : 'Light theme';
   $('#theme-toggle').setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
 }
