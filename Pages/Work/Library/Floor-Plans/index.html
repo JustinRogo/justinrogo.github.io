@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102b40">
+<script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');</script>
 <title>Library floor plans · Thomas J. Meskill Law Library</title>
 <style>
 :root{color-scheme:light;--ink:#162f43;--muted:#526777;--line:#d4dee1;--navy:#102b40;--sans:"Source Sans 3","Segoe UI",Arial,sans-serif;--serif:"Source Serif 4","Georgia",serif}
@@ -196,6 +197,20 @@ main.wrap{padding-bottom:28px}
  .map-head .floor-options span{min-width:25px}.toolbar button{width:34px;height:34px}.tool-options{font-size:.78rem}.symbol-tabs{flex-wrap:wrap}.hint{font-size:.72rem;bottom:8px}.ctx-name{max-width:8rem}#shortcuts .sc-grid{grid-template-columns:1fr}.map-foot{flex-wrap:wrap}.map-foot:has(#draft-status[hidden]){display:none}}
 @media(max-width:960px){.toolbar{overflow-x:auto;scrollbar-width:thin;touch-action:pan-x}.toolbar button::after{display:none}}
 
+/* Embed mode (?embed): read-only map for iframes, e.g. a Confluence page */
+html:not(.embed) .embed-only{display:none}
+.embed .map-foot{display:flex!important}
+.embed :is(#edit-toggle,#editor-dock,#draft-status,#panel,.thumb-hint){display:none!important}
+.embed .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:240px}
+.embed .map-head{padding:8px 12px;gap:8px}
+.embed .map-head h1{font-size:1.25rem}
+.embed .map-foot{gap:6px 14px;padding:6px 12px}
+.embed-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0;padding:0;list-style:none}
+.embed-legend li{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.embed-legend li::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--sw);flex:none}
+.open-full{margin-left:auto;color:var(--accent);font-weight:600;white-space:nowrap;text-decoration:none}
+.open-full:hover{text-decoration:underline}
+#copy-embed{margin-top:7px}
 </style>
 </head>
 <body>
@@ -271,7 +286,7 @@ main.wrap{padding-bottom:28px}
 </div>
 <div id="edit-hint" class="hint stage-ui" aria-live="polite" hidden></div>
 <div id="empty" class="empty" hidden><p>All layers are hidden</p><button type="button" id="show-all" class="link-btn">Show all layers</button></div></div>
-<div class="map-foot"><span id="draft-status" role="status" hidden></span><span class="thumb-hint"><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg>Zoom in to pan</span></div></section>
+<div class="map-foot"><span id="draft-status" role="status" hidden></span><ul class="embed-legend embed-only" id="embed-legend" aria-label="Layers shown"></ul><a class="open-full embed-only" id="open-full" href="./" target="_blank" rel="noopener">Open full plan ↗</a><span class="thumb-hint"><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg>Zoom in to pan</span></div></section>
 <aside class="panel" id="panel" aria-label="Map layers"><div class="panel-head"><div class="desktop-title"><h2>Map layers</h2><p class="layer-status" id="layer-count">6 of 6 visible</p></div><button type="button" class="dock-toggle" id="dock-toggle" aria-expanded="true" aria-controls="panel-body" title="Collapse map layers"><svg class="icon" aria-hidden="true"><use href="#i-dock-close"/></svg></button>
 <button class="panel-toggle" type="button" id="panel-toggle" aria-expanded="false" aria-controls="panel-body"><span><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Map layers <small id="mobile-count">6 of 6 visible</small></span><svg class="icon chev" aria-hidden="true"><use href="#i-down"/></svg></button></div>
 <div class="panel-body" id="panel-body"><fieldset class="layer-section"><legend class="eyebrow">Architecture</legend><div class="layer-row" style="--sw:#263747;--tint:#e7ecee">
@@ -298,7 +313,7 @@ main.wrap{padding-bottom:28px}
 </div><div class="layer-row" style="--sw:#1f5f75;--tint:#e1eef2">
 <label class="layer-toggle" for="layer-labels"><span class="swatch"><svg class="icon" aria-hidden="true"><use href="#i-label"/></svg></span><span>Labels</span></label>
 <label class="tick-wrap"><input type="checkbox" id="layer-labels" name="layer" value="labels" checked><span class="tick" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span></label>
-</div><div id="custom-layers"></div><button type="button" class="add-layer edit-only" id="add-layer"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add layer</button><p class="layer-note">Up to 2 layers of your own. Pick one in the toolbar’s Layer menu to draw on it.</p></fieldset><button type="button" class="download" id="download" title="Export visible layers from this floor as an editable SVG"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Export visible SVG</button><button type="button" class="download" id="save-copy" title="Save a standalone HTML editor with changes from all five floors" hidden>Save editable copy</button></div></aside>
+</div><div id="custom-layers"></div><button type="button" class="add-layer edit-only" id="add-layer"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add layer</button><p class="layer-note">Up to 2 layers of your own. Pick one in the toolbar’s Layer menu to draw on it.</p></fieldset><button type="button" class="download" id="download" title="Export visible layers from this floor as an editable SVG"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Export visible SVG</button><button type="button" class="download" id="copy-embed" title="Copy a link to a read-only view of this floor with the layers that are showing, for an iframe in Confluence or another page"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>Copy embed link</span></button><button type="button" class="download" id="save-copy" title="Save a standalone HTML editor with changes from all five floors" hidden>Save editable copy</button></div></aside>
 <div class="visually-hidden" id="announcement" aria-live="polite"></div>
 </main>
 <div id="shortcuts" popover aria-labelledby="shortcuts-title">
@@ -20688,10 +20703,14 @@ main.wrap{padding-bottom:28px}
   const layerTitles = {walls:'Walls', doors:'Doors', stairwells:'Stairwells', 'room-numbers':'Room numbers', stacks:'Stacks', furniture:'Furniture', highlights:'Highlights', labels:'Labels'};
   const seed = JSON.parse(byId('embedded-draft').textContent);
   const prefix = 'meskill-floor-editor:v1:' + seed.id + ':';
+  // ?embed shows a read-only view of the published plan (the embedded draft, not this device's edits).
+  // ?floor=2 and ?layers=walls,doors pick the starting floor and the layers shown, in either mode.
+  const params = new URLSearchParams(location.search);
+  const embed = params.has('embed');
   // User-created layers (at most two), shared by all five floors.
   const MAX_LAYERS = 2, layersKey = prefix + 'layers';
   let userLayers = Array.isArray(seed.layers) ? seed.layers : [];
-  try { const saved = localStorage.getItem(layersKey); if (saved) userLayers = JSON.parse(saved); } catch {}
+  if (!embed) try { const saved = localStorage.getItem(layersKey); if (saved) userLayers = JSON.parse(saved); } catch {}
   const userLayer = id => userLayers.find(l => l.id === id);
   const edits = Array.from({length:6}, (_,i) => new Map(Object.entries(seed.floors[i] || {})));
   const historyByFloor = edits.map(()=>({undo:[],redo:[]}));
@@ -20704,7 +20723,7 @@ main.wrap{padding-bottom:28px}
     if (state) edits[f].set(id,state); else edits[f].delete(id);
     return {f,id};
   }
-  try {
+  if (!embed) try {
     for (const key of Object.keys(localStorage)) if (key.startsWith(prefix)) readStored(key,localStorage.getItem(key));
   } catch { storageOK=false; }
 
@@ -21891,7 +21910,7 @@ main.wrap{padding-bottom:28px}
   byId('new-label').addEventListener('keydown',e=>{
     if (e.key==='Enter' || e.key==='Escape') {e.preventDefault();stage.focus({preventScroll:true});}
   });
-  byId('edit-toggle').addEventListener('click',()=>setEditing(!editing));
+  byId('edit-toggle').addEventListener('click',()=>{ if (!embed) setEditing(!editing); });
   byId('undo').addEventListener('click',()=>undoRedo(false));
   byId('redo').addEventListener('click',()=>undoRedo(true));
   function removeFeature() {
@@ -22248,6 +22267,7 @@ main.wrap{padding-bottom:28px}
     byId('mobile-count').textContent = label;
     byId('empty').hidden = visible > 0;
     byId('download').disabled = visible === 0;
+    if (embed) renderLegend();
     syncEditorVisibility();
   }
 
@@ -22363,7 +22383,51 @@ main.wrap{padding-bottom:28px}
     const xml = '<?xml version="1.0" encoding="utf-8"?>\n' + new XMLSerializer().serializeToString(copy);
     saveBlob(xml,'image/svg+xml;charset=utf-8','Meskill_Law_Library_Floor_' + floor + '.svg');
   });
+  function layerInfo(input) {
+    const own = userLayer(input.value);
+    return own ? {name:own.name, color:own.color}
+      : {name:layerTitles[input.value] || input.value, color:input.closest('.layer-row').style.getPropertyValue('--sw')};
+  }
+  function renderLegend() {
+    byId('open-full').href = './?floor=' + floor;
+    byId('embed-legend').replaceChildren(...layers.filter(input => input.checked).map(input => {
+      const {name, color} = layerInfo(input);
+      const item = document.createElement('li');
+      item.textContent = name; item.style.setProperty('--sw', color);
+      return item;
+    }));
+  }
+  function embedURL() {
+    const url = new URL(location.pathname, location.origin);
+    url.search = 'embed&floor=' + floor;
+    const shown = layers.filter(input => input.checked).map(input => input.value);
+    if (shown.length < layers.length) url.search += '&layers=' + shown.join(',');
+    return url.href;
+  }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
+    const box = document.createElement('textarea');
+    box.value = text; box.setAttribute('readonly', ''); box.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(box); box.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch {}
+    box.remove(); return ok;
+  }
+  let copiedTimer = 0;
+  byId('copy-embed').addEventListener('click', async () => {
+    const link = embedURL(), caption = byId('copy-embed').querySelector('span');
+    const ok = await copyText(link);
+    caption.textContent = ok ? 'Embed link copied' : 'Copy failed';
+    announce(ok ? 'Embed link copied: ' + floorNames[floor - 1] + ' with the layers that are showing.' : 'Could not copy. The link is ' + link);
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => { caption.textContent = 'Copy embed link'; }, 2500);
+  });
   renderLayerRows();
+  if (params.get('layers')) {
+    const wanted = new Set(params.get('layers').split(',').map(v => v.trim()));
+    for (const input of layers) input.checked = wanted.has(input.value);
+  }
+  const startFloor = document.querySelector('input[name=floor][value="' + Number(params.get('floor')) + '"]');
+  if (startFloor) startFloor.checked = true;
   const picked = document.querySelector('input[name=floor]:checked');
   selectFloor(Number(picked.value));
   setEditing(false);
