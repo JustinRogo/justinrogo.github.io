@@ -1,5 +1,90 @@
 // Add each song’s lyrics here. Template literals preserve line and stanza breaks.
 const lyrics = {
+  "Update, or Get Left Behind": `[Spoken Intro]
+Good evening, law school. This is Justin's Psychosis speaking.
+Your job has an update. Please do not turn off your career.
+
+[Verse 1]
+Three new frontier models in the space of ten days,
+they don't need a lunch break and they never want a raise.
+They used to fetch our answers, now they work the night,
+no coffee, no commute, and every build comes out right.
+
+Goodbye to data entry, goodbye to the call queue,
+the telemarketer's script is one they'll gladly read for you.
+The transcriber and translator, the payroll and the clerk,
+I hate to be the one to say they've learned to do the work.
+
+[Pre-Chorus]
+So don't freeze, don't flinch, don't wait for the memo,
+the floor is already moving, so you'd better learn the tempo.
+You can't outrun a wave, but you can learn to ride it,
+the tide won't ask if you're against it or beside it.
+
+[Chorus]
+Update, or get left behind,
+reboot your heart, rewire your mind,
+your job just got an update overnight,
+so learn the new controls and hold on tight.
+
+Update, or get left behind,
+the clock is fast, but you're not blind,
+keep your hands on the wheel and your questions loud,
+be the human in the loop, stand tall and proud.
+
+[Verse 2]
+The bank teller, the cashier, the paralegal's pile,
+the stock photo of a family with a stock photo smile.
+The copywriter's slogan and the junior coder's queue,
+it'll finish them by breakfast, so the question is: and you?
+
+Let it have the menus and the syntax, it can learn them in a blink,
+but keep the taste to tell it what is gold and what is only ink.
+You can take the blame and credit, you can sign it with your name,
+you can stand up in the room, and that is still the game.
+
+[Pre-Chorus]
+So don't freeze, don't flinch, don't wait for permission,
+the ones who adapt first get to write the next edition.
+You can't outrun a wave, but you can learn to ride it,
+the tide won't ask if you're against it or beside it.
+
+[Chorus]
+Update, or get left behind,
+reboot your heart, rewire your mind,
+your job just got an update overnight,
+so learn the new controls and hold on tight.
+
+Update, or get left behind,
+the clock is fast, but you're not blind,
+keep your hands on the wheel and your questions loud,
+be the human in the loop, stand tall and proud.
+
+[Bridge]
+It doesn't sleep, doesn't sleep, doesn't stop, doesn't stop,
+it ships at three a.m. and it's back on top.
+It's not here to replace you, it's just here to raise the bar,
+and the bar is already moving, so remember who you are.
+
+[Spoken]
+Adapt, or don't.
+It'll still be there.
+Just faster.
+
+[Final Chorus]
+Update, or get left behind,
+reboot your heart, rewire your mind,
+your job just got an update overnight,
+so learn the new controls and hold on tight.
+
+Update, or get left behind,
+the clock is fast, but you're not blind,
+keep your hands on the wheel and your questions loud,
+be the human in the loop, stand tall and proud.
+
+[Outro]
+Get up, get going, and open your mind,
+update, or get left behind.`,
   "Raw Material": `[Verse 1]
 I used to think a secret was a thing you kept inside
 A diary, a locked door, a place you go to hide
@@ -428,6 +513,12 @@ Would you like me to decide?
 };
 
 const videos = [
+  {
+    title: "Update, or Get Left Behind",
+    file: "Update_or_Get_Left_Behind_Lyric_Video",
+    duration: "4:10",
+    description: "A software update for your career starts deprecating jobs one by one. The chorus asks what it takes to stay human in the loop when the tools keep changing overnight.",
+  },
   {
     title: "Raw Material",
     file: "Raw_Material_Lyric_Video_share-1",

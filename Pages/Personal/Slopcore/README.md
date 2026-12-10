@@ -1,6 +1,6 @@
 # Slopcore
 
-Justin's AI-generated songs ("the genre of fully AI generated content"): links to the tracks on Suno, three lyric videos, and the lyrics to read along. The lyrics are mostly generated, the music entirely, and the videos were made with ChatGPT and other tools.
+Justin's AI-generated songs ("the genre of fully AI generated content"): links to the tracks on Suno, lyric videos, and the lyrics to read along. The lyrics are mostly generated, the music entirely, and the videos were made with ChatGPT and other tools.
 
 - Live page: <https://justinrogo.github.io/Pages/Personal/Slopcore/>
 - Homepage listing: "Slopcore" in [`data/pages.json`](../../../data/pages.json), and a link on the V2 Home view
