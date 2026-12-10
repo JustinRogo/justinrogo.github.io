@@ -3674,5 +3674,6 @@
   {"date":"2026-12-05","steps":22070,"sleep_minutes":413.0,"heart_rate_bpm":117.5,"sleep_deep_minutes":87.0,"sleep_rem_minutes":94.0,"sleep_light_minutes":201.5,"sleep_awake_minutes":30.5,"heart_rate_min_bpm":55,"heart_rate_max_bpm":160},
   {"date":"2026-12-06","steps":11213,"sleep_minutes":88.5,"heart_rate_bpm":100.6,"sleep_deep_minutes":1.0,"sleep_rem_minutes":26.0,"sleep_light_minutes":51.0,"sleep_awake_minutes":10.5,"heart_rate_min_bpm":56,"heart_rate_max_bpm":145},
   {"date":"2026-12-07","steps":9826,"sleep_minutes":419.0,"heart_rate_bpm":94.5,"sleep_deep_minutes":56.0,"sleep_rem_minutes":50.0,"sleep_light_minutes":256.0,"sleep_awake_minutes":57.0,"heart_rate_min_bpm":52,"heart_rate_max_bpm":152},
-  {"date":"2026-12-08","steps":4364,"heart_rate_bpm":92.5,"heart_rate_min_bpm":60,"heart_rate_max_bpm":114}
+  {"date":"2026-12-08","steps":4563,"heart_rate_bpm":91.8,"heart_rate_min_bpm":60,"heart_rate_max_bpm":116},
+  {"date":"2026-12-09","steps":4001,"sleep_minutes":318.0,"heart_rate_bpm":79.3,"sleep_deep_minutes":72.5,"sleep_rem_minutes":49.0,"sleep_light_minutes":170.0,"sleep_awake_minutes":26.5,"heart_rate_min_bpm":54,"heart_rate_max_bpm":132}
 ]
