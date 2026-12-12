@@ -491,7 +491,7 @@ test("Work, UCPEA and For fun collections expose every page on desktop and phone
     await page.goto("/v2/#/home");
     await expect(
       page.locator(".selected-bento .magic-bento__card"),
-    ).toHaveCount(4);
+    ).toHaveCount(3);
     if (width < 800)
       await nav(page).getByRole("link", { name: "More", exact: true }).click();
     const menu = page

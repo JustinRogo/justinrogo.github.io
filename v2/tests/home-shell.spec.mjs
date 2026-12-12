@@ -19,8 +19,11 @@ test("the raw HTML carries link-preview tags and the page's real text", async ({
 
   // Static copy must stay in step with what the app renders.
   await page.goto("/");
+  await expect(page.locator(".hero-description")).toHaveText(
+    "Hi! I’m Justin. I build dashboards, organize information, and make tools that simplify complicated, repetitive, or mildly annoying work.",
+  );
   const flat = html.replace(/\s+/g, " ");
-  for (const selector of [".hero-description", ".hero-role > span"]) {
+  for (const selector of [".hero-description", ".hero-aside", ".hero-role > span"]) {
     expect(flat).toContain(await page.locator(selector).innerText());
   }
   expect(flat).toContain("Library Information Coordinator");
@@ -96,14 +99,16 @@ test("every new-tab link says so to assistive technology", async ({ page }) => {
 
 test("project names match everywhere and featured screenshots leave naming to the title", async ({ page }) => {
   await page.goto("/?intro=0#/home");
-  const featured = page.locator(".selected-bento");
-  for (const name of ["AI Corner Updates", "Midnight Tarot"]) {
+  const featured = page.getByRole("region", { name: "Selected Projects" });
+  const selections = ["CT General Statutes Explorer", "Law Library Floor Plans", "Wave Function Collapse"];
+  await expect(featured.getByRole("heading", { level: 3 })).toHaveCount(selections.length);
+  for (const name of selections) {
     await expect(featured.getByRole("heading", { name, exact: true })).toBeVisible();
   }
   await expect(featured.locator("img").first()).toBeAttached();
   expect(await featured.locator("img").evaluateAll((images) => images.every((image) => image.alt === ""))).toBe(true);
   await page.goto("/?intro=0#/projects");
-  for (const name of ["AI Corner Updates", "Midnight Tarot"]) {
+  for (const name of [...selections, "AI Corner Updates", "Midnight Tarot", "Law Library Heatmap"]) {
     await expect(page.locator(".project-card").getByRole("heading", { name, exact: true })).toBeVisible();
   }
   await expect(page.getByText("AI Corner Blog")).toHaveCount(0);
@@ -184,7 +189,7 @@ test("every project preview has smaller copies and Home loads only those", async
   page.on("response", (response) => loaded.push(new URL(response.url()).pathname));
   await page.goto("/?intro=0#/home");
   const previews = page.locator(".selected-bento img");
-  await expect(previews).toHaveCount(4);
+  await expect(previews).toHaveCount(3);
   await previews.first().scrollIntoViewIfNeeded();
   await expect.poll(() => previews.first().evaluate((image) => image.currentSrc)).toMatch(/-480\.webp$/);
   const portrait = page.locator(".hero-portrait .portrait-photo img");

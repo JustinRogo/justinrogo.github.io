@@ -602,7 +602,7 @@
 :root[data-style="riso"] .section-title.glass-host > .glass-layer {
   display: none;
 }
-:root[data-style="riso"] :is(.view-home, .home-slopcore) > .section-title h2 {
+:root[data-style="riso"] :is(.home-projects, .home-slopcore) > .section-title h2 {
   font-size: clamp(2.2rem, 4vw, 3.4rem);
   color: var(--r-blue);
 }
@@ -611,11 +611,10 @@
   font-size: 1.9rem;
 }
 /* "How can I help?" is a flood of yellow. */
-:root[data-style="riso"] .home-help > .glass-layer {
-  background: var(--r-mottle), var(--r-grain), var(--r-yellow);
-  box-shadow: none;
-}
 :root[data-style="riso"] .home-help {
+  background: var(--r-mottle), var(--r-grain), var(--r-yellow);
+  padding: 10px;
+  border: 0;
   color: var(--r-ink-on-color);
   --ink: var(--r-ink-on-color);
   --muted: #3a3e66;
@@ -625,14 +624,10 @@
 }
 :root[data-style="riso"] .home-help ul a {
   border: 0;
-  border-top: 1px solid rgba(20, 28, 80, 0.32);
   border-radius: 0;
   color: var(--r-ink-on-color);
 }
-:root[data-style="riso"] .home-help ul li:first-child a {
-  border-top: 0;
-}
-:root[data-style="riso"] .home-help ul a:hover {
+:root[data-style="riso"] .home-help ul a:is(:hover, :focus-visible) {
   background: rgba(255, 79, 163, 0.32);
 }
 :root[data-style="riso"] .home-help ul a > svg {
@@ -903,7 +898,7 @@
   font-size: clamp(1.8rem, 2.6vw, 2.4rem);
 }
 :root[data-style="riso"][data-theme="dark"] :is(.view-about, .view-more, .view-tools, .view-projects) h2,
-:root[data-style="riso"][data-theme="dark"] :is(.view-home, .home-slopcore) > .section-title h2 {
+:root[data-style="riso"][data-theme="dark"] :is(.home-projects, .home-slopcore) > .section-title h2 {
   color: var(--r-blue-deep);
 }
 :root[data-style="riso"] .about-greeting em {
@@ -1167,6 +1162,10 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: 650;
+}
+
+@media (min-width: 601px) and (max-width: 800px) {
+  :root[data-style="riso"] .hero-portrait .strengths-preview { width: min(100%, 230px); }
 }
 
 /* Loading: an ink roller. */
@@ -1637,7 +1636,7 @@ html[data-reveal="press"]::view-transition-new(root) {
 @media (forced-colors: active) {
   :root[data-style="riso"] .glass-layer,
   :root[data-style="riso"] .sidebar > .glass-layer,
-  :root[data-style="riso"] .home-help > .glass-layer,
+  :root[data-style="riso"] .home-help,
   :root[data-style="riso"] :is(.project-spotlight, .film-card) > .glass-layer {
     background: Canvas;
   }

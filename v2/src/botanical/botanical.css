@@ -314,8 +314,7 @@
   box-shadow: var(--glass-rim);
 }
 :root[data-style="botanical"] .glass-host,
-:root[data-style="botanical"] .topbar,
-:root[data-style="botanical"] .selected-bento .magic-bento__card {
+:root[data-style="botanical"] .topbar {
   box-shadow: var(--panel-shadow);
 }
 /* Panels that were frosted glass become matte paper. */
@@ -541,35 +540,136 @@
    ===================================================================== */
 :root[data-style="botanical"] .glass-hero {
   border-radius: 30px 10px 30px 10px;
+  padding: clamp(22px, 3cqi, 42px) clamp(22px, 3.6cqi, 48px) 22px;
+}
+:root[data-style="botanical"] .glass-hero > .glass-layer {
+  background: var(--grain), var(--paper-top);
+}
+:root[data-style="botanical"] .hero-copy {
+  container-type: inline-size;
+  padding-top: 0;
 }
 :root[data-style="botanical"] .tech-heading {
-  font-weight: 380;
-  letter-spacing: -0.025em;
-  font-variation-settings: "SOFT" 100, "WONK" 1;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.21em;
+  height: auto;
+  min-height: 0;
+  width: auto;
+  margin: 0 0 14px;
+  font-size: clamp(2rem, 14.3cqi, 6rem);
+  font-weight: 420;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-variation-settings: "SOFT" 80, "WONK" 1;
 }
 :root[data-style="botanical"] .tech-heading > span:not(.sr-only, .tech-name) {
-  padding-left: 4.4%;
+  padding: 0;
 }
 :root[data-style="botanical"] .tech-heading > span:last-child:not(.tech-name) {
   font-style: italic;
-  font-weight: 340;
-  color: var(--orange);
-  padding-left: 9%;
+  font-weight: 380;
+  color: var(--blue);
 }
 :root[data-style="botanical"] .hero-role {
-  font-size: 0.72rem;
-  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 14px;
+  max-width: none;
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
   color: var(--blue);
 }
 :root[data-style="botanical"] .hero-role > span {
-  letter-spacing: 0.02em;
+  margin: 0;
+  letter-spacing: 0;
   text-transform: none;
-  font-size: 0.82rem;
+  color: var(--orange);
+  font-size: 1rem;
   font-family: var(--font-display);
   font-style: italic;
 }
 :root[data-style="botanical"] .hero-description {
-  font-size: 0.92rem;
+  color: var(--ink);
+  font-size: clamp(1rem, 3cqi, 1.2rem);
+  line-height: 1.55;
+  max-width: 50ch;
+  text-wrap: balance;
+}
+:root[data-style="botanical"] .hero-aside {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 3cqi, 1.2rem);
+  font-style: italic;
+  line-height: 1.45;
+}
+:root[data-style="botanical"] .hero-actions .button {
+  font-size: 0.87rem;
+}
+@media (min-width: 601px) {
+  @container home (width < 775px) {
+    :root[data-style="botanical"] .glass-hero {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    }
+    :root[data-style="botanical"] .hero-portrait .strengths-preview {
+      width: min(100%, 205px);
+    }
+  }
+  :root[data-style="botanical"] .hero-portrait {
+    max-width: 300px;
+    gap: 6px;
+    margin-top: 0;
+    align-self: center;
+  }
+}
+@container home (width < 775px) {
+  :root[data-style="botanical"] .hero-role {
+    font-size: 0.7rem;
+    letter-spacing: 0.065em;
+    margin-bottom: 14px;
+  }
+  :root[data-style="botanical"] .hero-actions .button {
+    font-size: 0.79rem;
+    padding-inline: 10px;
+  }
+  :root[data-style="botanical"] .hero-actions .button:not(.primary) svg { display: none; }
+}
+@media (max-width: 600px) {
+  :root[data-style="botanical"] .glass-hero { row-gap: 14px; padding-bottom: 14px; }
+  :root[data-style="botanical"] .hero-portrait { margin-top: 0; row-gap: 4px; }
+  :root[data-style="botanical"] .hero-actions { margin-top: 17px; }
+  :root[data-style="botanical"] .home-help { margin-top: 0; }
+  :root[data-style="botanical"] .hero-description { text-wrap: pretty; }
+  :root[data-style="botanical"] .hero-portrait .strengths-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  :root[data-style="botanical"] .hero-portrait .strength-helix-mini {
+    flex: 1;
+    min-width: 0;
+    max-width: 180px;
+    margin: 0;
+  }
+  :root[data-style="botanical"] .hero-portrait .strengths-preview > span {
+    flex: none;
+    gap: 6px;
+  }
+}
+@media (max-width: 360px) {
+  :root[data-style="botanical"] .hero-portrait {
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 6px;
+  }
+  :root[data-style="botanical"] .hero-portrait .portrait-stage { width: 56px; }
+  :root[data-style="botanical"] .portrait-contact-actions {
+    grid-template-columns: repeat(4, minmax(44px, 1fr));
+    gap: 3px;
+  }
+  :root[data-style="botanical"] .orbit-action { min-height: 48px; }
+  :root[data-style="botanical"] .hero-actions .primary svg { display: none; }
 }
 :root[data-style="botanical"] .portrait-orbit {
   display: none;
@@ -671,32 +771,56 @@
   fill: var(--branch-leaf, var(--bm-line));
 }
 
-/* Featured projects: mounted specimens. */
+/* Selected Projects is one paper spread with a fern-green lead entry. */
+:root[data-style="botanical"] .home-projects > .section-title {
+  gap: 16px;
+  padding-block: 0 7px;
+}
+:root[data-style="botanical"] .home-projects > .section-title h2 {
+  font-size: clamp(1.4rem, 3cqi, 2.2rem);
+  font-weight: 520;
+  letter-spacing: -0.025em;
+}
 :root[data-style="botanical"] .selected-bento {
-  --mb-radius: 14px !important;
+  border-radius: var(--glass-radius);
+  background: var(--grain), var(--paper);
+  box-shadow: var(--panel-shadow);
 }
 :root[data-style="botanical"] .selected-bento .magic-bento__card {
-  border-radius: 14px;
+  border-radius: 0;
+  box-shadow: none;
 }
-:root[data-style="botanical"] .bento-copy::before {
-  content: "Specimen No. " attr(data-specimen) / "";
-  display: block;
-  margin-bottom: 6px;
-  color: var(--muted);
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+:root[data-style="botanical"] .selected-bento .glass-layer { display: none; }
+:root[data-style="botanical"] .selected-bento .magic-bento__cell:first-child .magic-bento__card {
+  --ink: #fff9ec;
+  --muted: #e0e8d7;
+  --orange: #f4d49a;
+  color: var(--ink);
+  background: var(--grain), var(--b-forest);
+  border-radius: var(--glass-radius) 0 0 var(--glass-radius);
 }
-:root[data-style="botanical"] .bento-project h3,
-:root[data-style="botanical"] .bento-project-0 .bento-copy h3 {
-  font-weight: 450;
-  letter-spacing: -0.015em;
+:root[data-style="botanical"] .selected-bento .magic-bento__cell:nth-child(n + 3) {
+  border-top: 1px solid var(--line);
 }
-:root[data-style="botanical"] .bento-statutes-art > span {
-  font-family: var(--font-display);
-  font-style: italic;
-  color: var(--b-ochre);
+:root[data-style="botanical"] .bento-copy h3 {
+  font-weight: 490;
+  letter-spacing: -0.02em;
+}
+:root[data-style="botanical"] .selected-bento .magic-bento__card:focus-visible {
+  outline-color: var(--blue);
+  outline-offset: -4px;
+}
+:root[data-style="botanical"] .selected-bento .magic-bento__cell:first-child .magic-bento__card:focus-visible {
+  outline-color: var(--orange);
+}
+@container home (width < 790px) {
+  :root[data-style="botanical"] .selected-bento .magic-bento__cell:first-child .magic-bento__card {
+    border-radius: var(--glass-radius) var(--glass-radius) 0 0;
+  }
+}
+@container home (width < 540px) {
+  :root[data-style="botanical"] .home-projects > .section-title { gap: 8px; }
+  :root[data-style="botanical"] .home-projects .section-flourish { display: none; }
 }
 :root[data-style="botanical"] .project-preview {
   border-radius: 8px;
@@ -917,10 +1041,11 @@
 .glass-host > .hero-flora {
   position: absolute;
   z-index: 0;
-  top: -6%;
-  right: -3%;
-  height: 112%;
+  top: -10%;
+  right: -4%;
+  height: 96%;
   width: auto;
+  max-width: 43%;
   aspect-ratio: 420 / 520;
   pointer-events: none;
   overflow: visible;
@@ -1201,19 +1326,13 @@
   transform: rotate(-24deg);
 }
 /* Compact screens: a smaller plant corner and a forest-green dock. */
-@media (max-width: 800px) {
-  .glass-host > .hero-flora {
-    top: -40px;
-    right: -60px;
-    width: min(56%, 320px);
-    height: auto;
-  }
-}
 @media (max-width: 600px) {
   .glass-host > .hero-flora {
     top: -34px;
-    right: -54px;
-    width: 200px;
+    right: -68px;
+    width: 170px;
+    max-width: none;
+    height: auto;
     opacity: 0.7;
   }
   :root[data-style="botanical"] .primary-nav > .dock-glass,
@@ -1587,6 +1706,9 @@
   }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
+  :root[data-style="botanical"] :is(.glass-hero, .selected-bento) {
+    --grain: none;
+  }
   :root[data-style="botanical"] :is(.hero-flora, .portrait-wreath, .about-vine, .section-flourish, .sheet-fern, .living-pothos, .load-sprout) {
     display: none;
   }

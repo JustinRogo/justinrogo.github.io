@@ -20,7 +20,9 @@ const titles = "h1, h2, h3, .project-carousel-title";
 const copy = titles + ", p";
 const candidates = targets + ", " + copy;
 const preferredAction = "[data-browse-action]";
-const navigationLinks = "a.button[href], a.text-link[href], .button-row a[href]";
+// Home's "All projects" repeats the hero link and can now enter the viewport
+// while the hero is still assembling. Only carry the link to the hero.
+const navigationLinks = "a.button[href], a.text-link[href]:not(.home-projects a), .button-row a[href]";
 const browseActions = navigationLinks + ", button.button:not([type='submit'])";
 const graphicTargets = "[data-browse-graphic]";
 const observedTargets = candidates + ", " + navigationLinks + ", " + graphicTargets;

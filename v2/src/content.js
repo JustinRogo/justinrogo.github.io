@@ -3,7 +3,8 @@ export const profile = {
   role: "Library Information Coordinator",
   organization: "UConn School of Law",
   intro:
-    "Hi! I’m Justin. I build dashboards, organize information, and make tools for everyday work. I’m drawn to complicated, repetitive, or mildly annoying problems that could use a better process. Outside of work, I’m usually experimenting with code, starting another side project, or tending to an entirely reasonable number of houseplants.",
+    "Hi! I’m Justin. I build dashboards, organize information, and make tools that simplify complicated, repetitive, or mildly annoying work.",
+  introAside: "At home, I tend to an entirely reasonable number of houseplants.",
   bio: "I’ve worked in academic libraries for more than a decade. My current role spans technology, data, communications, administration, and knowledge management, along with the unexpected problems that resist tidy categories.",
   approach:
     "I build tools to make information easier to find and cut down on repetitive work. I want those tools to be easy to use and maintain.",
@@ -108,11 +109,24 @@ export const movedProjectPaths = {
   "Pages/Work/Library/floor-plans.html": "Pages/Work/Library/Floor-Plans/index.html",
   "Pages/Work/Library/Desk Planner/index.html": "Pages/Work/Library/Desk-Planner/index.html",
 };
-export const featuredPaths = [
-  "Pages/Work/cgs/index.html",
-  "Pages/Work/Library/Heatmap/index.html",
-  "Pages/Updates/index.html",
-  "Pages/For Fun/Tarot/index.html",
+// Home supplies the short pitches. Titles, destinations and previews still
+// follow the same manifest entries as the full directory.
+export const selectedProjects = [
+  {
+    path: "Pages/Work/cgs/index.html",
+    description: "Find a Connecticut law by keyword when you don’t know the section number.",
+    action: "Search the statutes",
+  },
+  {
+    path: "Pages/Work/Library/Floor-Plans/index.html",
+    description: "Locate a room, a staircase, or a row of shelves on any of the library’s five floors.",
+    action: "Explore the floor plans",
+  },
+  {
+    path: "Pages/For Fun/Wave-Function-Collapse/index.html",
+    description: "Turn a small drawing into a larger pattern without placing every tile by hand.",
+    action: "Make a pattern",
+  },
 ];
 // V2 display names. data/pages.json is shared with V1 and stays unchanged.
 export const projectTitles = {

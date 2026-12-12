@@ -4,7 +4,7 @@ import TechText from "../vendor/TechText.jsx";
 import MagicBento from "../vendor/MagicBento.jsx";
 import {
   profile,
-  featuredPaths,
+  selectedProjects,
   projectHref,
 } from "../content.js";
 import Icon from "../components/Icon.jsx";
@@ -25,9 +25,9 @@ import { HeroPrint, StatutesPrint } from "../riso/RisoArt.jsx";
 import "./Home.css";
 
 const helpLinks = [
+  ["Search the library", "Books, journals, databases, and guides.", "#/tools?panel=catalog", "search"],
   ["Book a meeting", "Find a time that works for both of us.", "#/tools?panel=booking", "calendar"],
   ["Start a request", "Send me a question or project idea.", "#/tools?panel=request", "mail"],
-  ["Search the library", "Books, journals, databases, and guides.", "#/tools?panel=catalog", "search"],
 ];
 
 function Name({ effects }) {
@@ -80,19 +80,16 @@ function Name({ effects }) {
   );
 }
 
-function FeaturedBento({ projects, effects, theme, fine }) {
+function SelectedProjects({ pages, effects, theme, fine }) {
   const style = useSiteStyle();
   const items = useMemo(() => {
-    const pages = projects.data?.pages || [];
-    const featured = featuredPaths
-      .map((path) => pages.find((p) => p.path === path))
-      .filter(Boolean);
-    return featured
-      .map((project, index) => ({
+    return selectedProjects.flatMap(({ path, description, action }, index) => {
+      const project = pages.find((p) => p.path === path);
+      if (!project) return [];
+      return {
         id: project.path,
         href: projectHref(project),
         ...newTabLink,
-        colSpan: index < 2 ? 2 : 1,
         rowSpan: index === 0 ? 2 : 1,
         content: (
           <>
@@ -102,41 +99,46 @@ function FeaturedBento({ projects, effects, theme, fine }) {
               closest=".magic-bento__cell"
             >
               <div className={`bento-project bento-project-${index}`}>
-                {index === 0 ? (
+                {index === 0 && style !== "botanical" && (
                   <div className="bento-statutes-art" aria-hidden="true">
                     {style === "riso" ? <StatutesPrint /> : <span>§§</span>}
                   </div>
-                ) : null}
-                <ProjectPreview project={project} className="featured-project-preview" decorative sizes="270px" />
-                <div className="bento-copy" data-specimen={String(index + 1).padStart(2, "0")}>
+                )}
+                <ProjectPreview
+                  project={project}
+                  className="featured-project-preview"
+                  decorative
+                  sizes={index === 0 ? "440px" : "200px"}
+                />
+                <div className="bento-copy">
                   <h3>{project.title}</h3>
-                  <span className="project-category">{project.category}</span>
-                  <p>{project.description}</p>
+                  <p>{description}</p>
                 </div>
                 <span className="bento-open">
-                  <span>Open project</span>
-                  <Icon name="external" size={18} />
+                  <span>{action}</span>
+                  <Icon name="external" size={16} />
                 </span>
               </div>
             </AssembleReveal>
           </>
         ),
-      }));
-  }, [projects.data, style]);
+      };
+    });
+  }, [pages, style]);
+  if (!items.length) return <p className="load-state">No selections available. Browse all projects above.</p>;
   return (
     <MagicBento
       items={items}
-      columns={4}
-      rowHeight={170}
-      style={{ gridAutoRows: "minmax(170px, auto)" }}
-      gap={16}
+      columns={2}
+      style={{ gridTemplateColumns: "var(--selected-columns, 1fr)", gridAutoRows: "auto" }}
+      gap={style === "botanical" ? 0 : 16}
       radius={6}
       theme={theme}
       glowColor={{ botanical: "#c5a46d", riso: "#ff4fa3" }[style] || "#ff8a36"}
       textAutoHide={false}
       enableBorderGlow={effects}
       enableSpotlight={effects && fine}
-      enableTilt={effects && fine}
+      enableTilt={effects && fine && style !== "botanical"}
       enableMagnetism={false}
       clickEffect={effects}
       enableStars={false}
@@ -171,16 +173,17 @@ export default function Home({ projects, portrait, effects, theme, fine }) {
             <AssembleReveal id="hero-description">
               <p className="hero-description">{profile.intro}</p>
             </AssembleReveal>
-            <AssembleReveal id="hero-actions">
-              <div className="button-row hero-actions">
-                <a className="button primary" href="#/projects">
-                  Explore my projects <Icon name="arrow" size={18} />
-                </a>
-                <a className="button" href="#/about">
-                  A little about me <Icon name="about" size={18} />
-                </a>
-              </div>
+            <AssembleReveal id="hero-aside">
+              <p className="hero-aside">{profile.introAside}</p>
             </AssembleReveal>
+            <div className="button-row hero-actions">
+              <a className="button primary" href="#/projects">
+                Explore my projects <Icon name="arrow" size={18} />
+              </a>
+              <a className="button" href="#/about">
+                About me <Icon name="about" size={18} />
+              </a>
+            </div>
           </div>
           <AssembleReveal id="portrait">
             <div className="hero-portrait">
@@ -226,18 +229,13 @@ export default function Home({ projects, portrait, effects, theme, fine }) {
               <StrengthsPreview />
             </div>
           </AssembleReveal>
-        </section>
-      </AssembleReveal>
-      <div className="home-help-row">
-        <AssembleReveal id="help">
-          <section className="home-help glass-host" aria-labelledby="home-help-title">
-            <GlassLayer />
+          <section className="home-help" aria-labelledby="home-help-title">
             <h2 id="home-help-title">How can I help?</h2>
             <ul>
               {helpLinks.map(([label, note, href, icon]) => (
                 <li key={href}>
                   <a href={href}>
-                    <Icon name={icon} size={22} />
+                    <Icon name={icon} size={21} />
                     <span>
                       <strong>{label}</strong>
                       <small>{note}</small>
@@ -247,7 +245,29 @@ export default function Home({ projects, portrait, effects, theme, fine }) {
               ))}
             </ul>
           </section>
+        </section>
+      </AssembleReveal>
+      <section className="home-projects" aria-labelledby="selected-projects-title">
+        <AssembleReveal id="featured-heading">
+          <SectionTitle
+            glass
+            headingProps={{ id: "selected-projects-title" }}
+            action={
+              <a href="#/projects" className="text-link">
+                All projects <Icon name="arrow" size={17} />
+              </a>
+            }
+          >
+            Selected Projects
+          </SectionTitle>
         </AssembleReveal>
+        <LoadState resource={projects} message="Couldn’t load the selected projects.">
+          {({ pages }) => (
+            <SelectedProjects pages={pages} effects={effects} theme={theme} fine={fine} />
+          )}
+        </LoadState>
+      </section>
+      <div className="home-updates">
         <AssembleReveal id="my-day">
           <div className="home-my-day"><MyDay /></div>
         </AssembleReveal>
@@ -255,28 +275,6 @@ export default function Home({ projects, portrait, effects, theme, fine }) {
           <div className="home-ai-corner"><AiCorner /></div>
         </AssembleReveal>
       </div>
-      <AssembleReveal id="featured-heading">
-        <SectionTitle
-          glass
-          action={
-            <a href="#/projects" className="text-link">
-              All projects <Icon name="arrow" size={17} />
-            </a>
-          }
-        >
-          Featured projects
-        </SectionTitle>
-      </AssembleReveal>
-      <LoadState resource={projects}>
-        {() => (
-          <FeaturedBento
-            projects={projects}
-            effects={effects}
-            theme={theme}
-            fine={fine}
-          />
-        )}
-      </LoadState>
       <AssembleReveal id="spotlight">
         <section className="home-slopcore" aria-labelledby="home-slopcore-title">
           <SectionTitle

@@ -80,7 +80,7 @@ test("desktop and phone assemble the original nodes at measured coordinates and 
     );
     await expect(
       page.locator(".selected-bento .magic-bento__card"),
-    ).toHaveCount(4);
+    ).toHaveCount(3);
     // Record settled font geometry, as the cold-load intro now does.
     await page.evaluate(() => document.fonts.ready);
     await page.clock.runFor(100);
@@ -107,16 +107,16 @@ test("desktop and phone assemble the original nodes at measured coordinates and 
       "paused",
     );
     await page.evaluate(() => {
-      window.__heroDrag = [];
+      window.__portraitDrag = [];
       const stop = performance.now() + 2500;
       function sample() {
-        const cursor = document.querySelector('.assembly-layer .agent-cursor[data-target="hero-frame"]');
-        const guide = document.querySelector('[data-wireframe-id="hero-frame"]');
+        const cursor = document.querySelector('.assembly-layer .agent-cursor[data-target="portrait"]');
+        const guide = document.querySelector('[data-wireframe-id="portrait"]');
         if (cursor && guide) {
           const frame = guide.querySelector("rect").getBoundingClientRect();
           const bounds = guide.getBoundingClientRect();
           const tip = cursor.getBoundingClientRect();
-          window.__heroDrag.push({
+          window.__portraitDrag.push({
             horizontal: frame.width / (bounds.width - 2),
             vertical: frame.height / (bounds.height - 2),
             error: Math.hypot(tip.left - frame.right, tip.top - frame.bottom),
@@ -137,7 +137,9 @@ test("desktop and phone assemble the original nodes at measured coordinates and 
             .every((node) => getComputedStyle(node).opacity === "0"),
         ),
     ).toBe(true);
-    await expect(page.locator(".glass-hero")).toHaveCSS("opacity", "0");
+    await expect(page.locator(".glass-hero")).toHaveCSS("opacity", "1");
+    await expect(page.locator(".hero-portrait")).toHaveCSS("opacity", "0");
+    await expect(page.locator(".hero-aside")).toHaveCSS("opacity", "0");
     expect(
       await page
         .locator(".assembly-wireframe")
@@ -151,7 +153,7 @@ test("desktop and phone assemble the original nodes at measured coordinates and 
       path: shotPath(`assembly-${width}-wireframe.png`),
     });
     await page.clock.runFor(1300);
-    const drag = await page.evaluate(() => window.__heroDrag);
+    const drag = await page.evaluate(() => window.__portraitDrag);
     const pulling = drag.filter(point => point.horizontal > 0.2 && point.horizontal < 0.8);
     expect(pulling.length).toBeGreaterThan(0);
     expect(pulling.every(point => Math.abs(point.horizontal - point.vertical) < 0.02 && point.error < 2)).toBe(true);
@@ -227,9 +229,7 @@ test("desktop and phone assemble the original nodes at measured coordinates and 
     expect(result.arrivals.some((arrival) => arrival.id === "navigation")).toBe(
       true,
     );
-    expect(result.arrivals.some((arrival) => arrival.id === "hero-title")).toBe(
-      true,
-    );
+    expect(result.arrivals.some((arrival) => arrival.id === "hero-aside" && arrival.role === "Content")).toBe(true);
     expect(result.arrivals.some((arrival) => arrival.id === "portrait" && arrival.role === "Graphics")).toBe(true);
     for (const arrival of result.arrivals) {
       expect(arrival.x, arrival.id).toBeGreaterThanOrEqual(arrival.left - 30);
@@ -485,7 +485,7 @@ test("late project data remains live and scroll interruption cannot strand hidde
     /preparing|assembling/,
   );
   await expect(page.locator(".selected-bento .magic-bento__card")).toHaveCount(
-    4,
+    3,
   );
   await expect(layer(page)).toHaveAttribute("data-assembly-state", "complete", { timeout: 8000 });
   await expect(page.locator(".magic-bento__cell").first()).toHaveCSS(

@@ -91,30 +91,24 @@ test("the topbar eases out when motion is allowed", async ({ page }) => {
   expect(running).toContain("width");
 });
 
-test("My Day and AI Corner sit beside How can I help until they no longer fit", async ({ page }) => {
-  const overlaps = (a, b) => a.y < b.y + b.height && b.y < a.y + a.height;
-  for (const [width, sideBySide] of [[2560, true], [1440, true], [1150, true], [930, false], [801, false], [768, false], [375, false], [320, false]]) {
+test("library shortcuts precede Selected Projects and the two feeds wrap below", async ({ page }) => {
+  for (const width of [2560, 1440, 1150, 930, 801, 768, 375, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(`/v2/?intro=0&row=${width}#/home`);
-    const help = await page.locator(".home-help").boundingBox();
+    await expect(page.locator(".selected-bento a")).toHaveCount(3);
+    const help = await page.getByRole("region", { name: "How can I help?" }).boundingBox();
+    const selection = await page.getByRole("region", { name: "Selected Projects" }).boundingBox();
     const myDay = await page.getByRole("region", { name: "My Day" }).boundingBox();
-    if (sideBySide) {
-      expect(myDay.x).toBeGreaterThanOrEqual(help.x + help.width);
-      expect(myDay.y).toBeCloseTo(help.y);
-      expect(myDay.height).toBeCloseTo(help.height);
-    } else {
-      expect(overlaps(help, myDay)).toBe(false);
-      expect(myDay.y).toBeGreaterThan(help.y);
-      expect(myDay.width).toBeCloseTo(help.width);
-    }
-    // AI Corner joins the row when all three fit and otherwise wraps below.
     const aiCorner = await page.getByRole("region", { name: "AI Corner" }).boundingBox();
-    if (width >= 1440) {
+    expect(help.y + help.height).toBeLessThanOrEqual(selection.y);
+    expect(selection.y + selection.height).toBeLessThanOrEqual(myDay.y);
+    if (width >= 1150) {
       expect(aiCorner.x).toBeGreaterThanOrEqual(myDay.x + myDay.width);
       expect(aiCorner.y).toBeCloseTo(myDay.y);
+      expect(aiCorner.height).toBeCloseTo(myDay.height);
     } else {
-      expect(overlaps(myDay, aiCorner)).toBe(false);
-      expect(aiCorner.y).toBeGreaterThan(myDay.y);
+      expect(aiCorner.y).toBeGreaterThanOrEqual(myDay.y + myDay.height);
+      expect(aiCorner.width).toBeCloseTo(myDay.width);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   }
@@ -273,7 +267,11 @@ test("desktop sidebar resizes by pointer and keyboard, persists, and yields to c
   await expect(handle).toHaveCount(0);
   await expect(sidebar).toHaveCSS("width", "68px");
   await page.setViewportSize({ width: 375, height: 900 });
-  await expect(sidebar).toHaveCSS("width", "351px");
+  // The phone dock fills the screen regardless of the saved rail width.
+  await expect(sidebar).toHaveCSS("width", "375px");
+  const dock = await sidebar.boundingBox();
+  expect(dock.x).toBe(0);
+  expect(dock.y + dock.height).toBeCloseTo(900);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await expect(sidebar).toHaveCSS("width", "240px");
   await page.setViewportSize({ width: 801, height: 1000 });

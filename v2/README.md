@@ -4,9 +4,9 @@ V2 is the React homepage at `https://justinrogo.github.io/`. Existing `/v2/` boo
 
 ## Direction
 
-The current direction follows Justin’s explicit revision: **blue/orange glass**, expressive motion, and substantial use of the linked React Bits implementations. Deep navy and ice-blue themes use translucent refractive surfaces, orange primary actions, orbital geometry, a pointer-reactive Tech Text name, and a Magic Bento selection of actual projects. The earlier warm-gray notebook treatment has been replaced.
+Botanical is the default style. Its paper and fern-green layout uses Fraunces for the name, headings and houseplant aside. Original keeps its blue and orange glass, pointer-reactive Tech Text name and orbital portrait. Risograph keeps its bold print treatment. All three share the same links and content.
 
-Featured work leads with CT General Statutes Explorer, followed by Law Library Heatmap and AI Corner Updates, using the existing manifest destinations. Each shows its existing project screenshot through the shared ProjectPreview component. The statutes card uses a small section-sign emblem in place of its former oversized book/CT artwork.
+Home puts library search, booking and requests in the introduction, above Selected Projects. CT General Statutes Explorer leads, followed by Law Library Floor Plans and Wave Function Collapse. `src/content.js` pairs each manifest path with a short explanation and action. `src/views/Home.jsx` gets the title and destination from the shared project directory and uses ProjectPreview for its screenshot. Keep the introduction in the root `index.html` in sync with the React copy for slow loads and visitors without JavaScript.
 
 Desktop and tablet navigation docks flush to the left edge at full viewport height, with square outer corners and centered Settings. The workspace begins at its right edge; phones retain five labeled destinations in a glass bottom dock. The sidebar’s four collapsed groups are Work projects, UCPEA, For fun, and UConn resources. Individual projects link directly from the shared manifest. Category and Saved filters live on Projects, and task links live on Tools. The scroll area keeps contact/settings reachable when branches expand. On phones and compact tablets, the same branches are available in More. The directory remains an efficient searchable list, while Home gets the more expressive composition.
 
@@ -30,13 +30,13 @@ Settings offers Shape Waves, Antigravity, Fractal, Aurora, Orbits, and None. Dev
 
 Projects uses Magic Bento cards that are all the same size. Container queries respond to the actual available width, including sidebar resizing: three columns above 1000px, two above 560px, and one below. Every card takes the height of the tallest one. Search, filters, and saved projects retain their original behavior.
 
-All 15 project cards and the four featured Home project cards share the same committed screenshots of their destinations, loaded lazily without live embeds or a screenshot service. Each 1200px JPEG has 480px and 800px WebP copies, and browsers pick the smallest that fits. The Front Desk Planner preview shows its public sign-in page. To refresh previews, start the local V2 server and run `node v2/capture-project-previews.mjs`, which also regenerates the WebP copies; this permits only GET/HEAD requests. After replacing `assets/justin.png`, run `node v2/resize-images.mjs`. `v2/assets/project-previews/sources.json` records the captured destinations and dates. Build/deployment copies these assets normally; it does not recapture pages.
+The project directory and the three selections on Home share the same committed screenshots of their destinations, loaded lazily without live embeds or a screenshot service. Each 1200px JPEG has 480px and 800px WebP copies, and browsers pick the smallest that fits. The Front Desk Planner preview shows its public sign-in page. To refresh previews, start the local V2 server and run `node v2/capture-project-previews.mjs`, which also regenerates the WebP copies; this permits only GET/HEAD requests. After replacing `assets/justin.png`, run `node v2/resize-images.mjs`. `v2/assets/project-previews/sources.json` records the captured destinations and dates. Build/deployment copies these assets normally; it does not recapture pages.
 
 ## Navigation
 
 | Destination | Contents |
 | --- | --- |
-| Home | Profile, introduction, How can I help, My Day, AI Corner, featured projects, UConn Law events, Pocket Part blog stack |
+| Home | Profile, introduction, library shortcuts, Selected Projects, My Day, AI Corner, Slopcore, UConn Law events, Pocket Part blog stack |
 | Projects | All 15 manifest projects, search, category filters, saved projects |
 | Tools | Five catalog searches, Outlook availability, booking, and a private request form |
 | About | Biography, experience, leadership, education, skills, interests, all 34 strengths, contacts |

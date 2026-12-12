@@ -8,40 +8,173 @@
 @media (min-width: 1200px) {
   .home-events-column.fits-viewport { position: sticky; top: var(--topbar-clearance, 24px); }
 }
-/* Side by side when both fit at their base widths; Help takes the spare width, and each fills its own line once wrapped. */
-.home-help-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
-.home-my-day, .home-ai-corner { display: grid; flex: 1 1 340px; min-width: 0; }
-.home-help { display: grid; grid-template-rows: auto 1fr; flex: 999 1 320px; min-width: 0; gap: 12px; padding: 14px; }
-.home-help h2 { font-size: 1.3rem; padding-left: 2px; }
-.home-help ul { display: grid; grid-auto-rows: 1fr; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.home-help a { display: flex; align-items: center; gap: 12px; height: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); text-decoration: none; transition: background 160ms var(--ease), border-color 160ms var(--ease); }
-.home-help a:hover { background: var(--tint); border-color: var(--blue); }
+/* Only Home has the replay control alongside the weather and theme switch. */
+@container topbar (max-width: 710px) {
+  .topbar:has(.assembly-replay) .topbar-donate-more { display: none; }
+}
+@container topbar (max-width: 365px) {
+  .topbar:has(.assembly-replay) .topbar-location { display: none; }
+}
+.hero-aside {
+  margin-top: 12px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+/* Keep the three common tasks within reach before the projects. */
+.home-help {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 2.5cqi;
+  min-width: 0;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.home-help h2 {
+  flex: none;
+  font-size: 1.25rem;
+}
+.home-help ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: 1;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-help a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 5px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background 160ms var(--ease);
+}
+.home-help a:is(:hover, :focus-visible) { background: var(--tint); }
 .home-help a > svg { flex: none; color: var(--orange); }
 .home-help strong { display: block; font-size: 0.92rem; font-weight: 600; line-height: 1.3; }
-.home-help small { display: block; color: var(--muted); font-size: 0.78rem; line-height: 1.35; }
-.selected-bento .bento-project { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.65fr); grid-template-rows: 1fr auto; gap: 10px 16px; padding: 20px; }
-.selected-bento .bento-project .bento-copy { grid-column: 1; grid-row: 1; min-width: 0; padding-top: 0; }
-.selected-bento .bento-project .bento-open { grid-column: 1 / -1; grid-row: 2; margin-top: 0; padding-top: 0; max-width: none; }
-.selected-bento .featured-project-preview { grid-column: 2; grid-row: 1; align-self: start; width: 100%; height: auto; max-height: 100%; aspect-ratio: 16 / 10; border-radius: 5px; background: var(--nav); }
-.selected-bento .featured-project-preview img { object-fit: contain; object-position: top; }
-.selected-bento .bento-project-0 { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 12px 16px; }
-.selected-bento .bento-project-0 .bento-statutes-art { grid-column: 1; grid-row: 1; height: 36px; margin: 0; }
-.selected-bento .bento-project-0 .bento-statutes-art > span { font-size: 2rem; line-height: 1; }
-.selected-bento .bento-project-0 .bento-copy { grid-row: 2; }
-.selected-bento .bento-project-0 .bento-copy h3 { font-size: clamp(1.25rem, 2vw, 1.55rem); max-width: none; }
-.selected-bento .bento-project-0 .featured-project-preview { grid-row: 1 / 3; max-height: 230px; }
-.selected-bento .bento-project-0 .bento-open { grid-row: 3; }
-.selected-bento :is(.bento-project-2, .bento-project-3) .bento-copy p,
-.selected-bento .bento-project-3 .project-category { display: none; }
-.selected-bento :is(.bento-project-2, .bento-project-3) { grid-template-columns: minmax(min-content, 0.8fr) minmax(0, 1fr); }
-.selected-bento :is(.bento-project-2, .bento-project-3) .bento-copy h3 { font-size: 1.05rem; }
-/* The small cards are too narrow here to fit the title beside a useful thumbnail. */
-@media (min-width: 680px) and (max-width: 800px) {
-  .selected-bento :is(.bento-project-2, .bento-project-3) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
-  .selected-bento :is(.bento-project-2, .bento-project-3) .featured-project-preview { grid-column: 1; grid-row: 2; }
-  .selected-bento :is(.bento-project-2, .bento-project-3) .bento-open { grid-row: 3; align-self: end; }
+.home-help small { display: block; margin-top: 3px; color: var(--muted); font-size: 0.78rem; line-height: 1.35; }
+@container home (width < 1030px) {
+  .home-help small { display: none; }
+  .home-help a { justify-content: center; padding-inline: 4px; gap: 7px; }
 }
-@media (max-width: 600px) {
-  .selected-bento .magic-bento__cell:first-child { min-height: 340px; }
-  .selected-bento .bento-project { gap: 12px; }
+@container home (width < 775px) {
+  .home-help { display: block; padding-top: 10px; }
+  .home-help h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
+@container home (width < 540px) {
+  .home-help ul { gap: 4px; }
+  .home-help a { flex-direction: column; justify-content: start; gap: 6px; text-align: center; }
+  .home-help strong { max-width: 12ch; font-size: 0.81rem; text-wrap: balance; }
+}
+
+/* One lead project and two shorter entries, sized to the resizable workspace. */
+.home-projects > .section-title {
+  margin: 30px 0 16px;
+}
+.home-projects > .section-title .text-link {
+  flex: none;
+  min-height: 44px;
+}
+.selected-bento .bento-project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32%;
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  gap: 14px clamp(16px, 2.6cqi, 36px);
+  height: 100%;
+  padding: clamp(20px, 2.5cqi, 32px);
+}
+.selected-bento .featured-project-preview {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  width: 100%;
+  border-radius: 5px;
+}
+.bento-copy h3 {
+  font-size: clamp(1.3rem, 2.25cqi, 1.75rem);
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+.bento-copy p {
+  color: var(--muted);
+  font-size: clamp(0.92rem, 1.4cqi, 1rem);
+  line-height: 1.5;
+  margin-top: 9px;
+}
+.bento-open {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.89rem;
+  font-weight: 600;
+  color: var(--orange);
+}
+.bento-open > span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.selected-bento .magic-bento__card:is(:hover, :focus-visible) .bento-open > span {
+  text-decoration-thickness: 2px;
+}
+.selected-bento .bento-statutes-art {
+  height: 36px;
+  color: var(--orange);
+  font-size: 2rem;
+  line-height: 1;
+}
+@container home (min-width: 790px) {
+  .selected-bento:has(.magic-bento__cell:nth-child(3)) {
+    --selected-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  }
+  .selected-bento .bento-project-0 {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-content: start;
+    padding-bottom: 24px;
+  }
+  .bento-project-0 .bento-copy h3 {
+    font-size: clamp(1.8rem, 3cqi, 2.5rem);
+  }
+  .selected-bento .bento-project-0 .featured-project-preview {
+    grid-area: auto;
+    order: 1;
+    margin-top: 10px;
+    aspect-ratio: 2.85;
+  }
+}
+@container home (width < 790px) {
+  .selected-bento .bento-statutes-art { display: none; }
+}
+@container home (width < 475px) {
+  .home-projects > .section-title { margin: 18px 0 12px; gap: 8px; }
+  .home-projects > .section-title h2 { font-size: 1.25rem; }
+  .home-projects > .section-title .text-link { font-size: 0.78rem; gap: 5px; }
+  .selected-bento .bento-project {
+    grid-template-columns: minmax(0, 1fr) 28%;
+    gap: 12px 18px;
+  }
+  .selected-bento .bento-copy { display: contents; }
+  .bento-copy h3 { grid-area: 1 / 1; }
+  .selected-bento .featured-project-preview { grid-area: 1 / 2; }
+  .bento-copy p { grid-column: 1 / -1; margin-top: 0; }
+  .bento-open { grid-column: 1 / -1; }
+}
+
+/* The two live panels wrap independently of the project layout. */
+.home-updates { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
+.home-my-day, .home-ai-corner { display: grid; flex: 1 1 340px; min-width: 0; }
