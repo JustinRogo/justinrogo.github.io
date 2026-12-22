@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061933">
+  <title>Deck the Stacks · A Law Library Holiday</title>
+  <meta name="description" content="Open eight card catalog drawers for a very unofficial Law Library year in review, sung to the tune of Deck the Halls. All verses are available, and no library card is required.">
+  <link rel="icon" href="assets/book.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/campus.webp" as="image">
+  <link rel="preload" href="assets/cabinet.webp" as="image">
+  <link rel="stylesheet" href="holiday.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="winter.js"></script>
+</head>
+<body>
+  <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="star" viewBox="0 0 24 24">
+      <path d="m12 1.8 3 6.8 7.6.7-5.7 5 1.7 7.3-6.6-3.9-6.6 3.9 1.7-7.3-5.7-5 7.6-.7Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M3 12h18m-7-7 7 7-7 7"/>
+    </symbol>
+    <symbol id="book" viewBox="0 0 28 24">
+      <path d="M14 6C11.5 3.6 6 3 2 3v16c4 0 9.5.6 12 3 2.5-2.4 8-3 12-3V3c-4 0-9.5.6-12 3Zm0 0v16M6 8l4 1m-4 3 4 1m8-4 4-1m-4 5 4-1"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M5 3.6c0-1.2 1-1.7 2-1.2l15 8.5q1.7 1.1 0 2.2L7 21.6c-1 .5-2 0-2-1.2Z"/>
+    </symbol>
+    <symbol id="note" viewBox="0 0 28 30">
+      <path fill="currentColor" stroke="none" d="m8 7 17-5v18c0 4-8.5 7.1-9.4 3-.9-3.6 4.5-6 7.2-5.5V9l-12.6 3.7v11c0 4.5-8.6 7-9.3 3.1C.2 23 5 20.6 8 21.4Z"/>
+    </symbol>
+    <symbol id="stamp" viewBox="0 0 24 24">
+      <path d="M3 18h18l-1-4-5-.8c-.8-1-.8-2.8 0-5.2 2-7-8-7-6 0 .8 2.4.8 4.2 0 5.2L4 14Zm1 3h16"/>
+    </symbol>
+    <symbol id="snowflake" viewBox="0 0 24 24">
+      <path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 3.5 12 6l3-2.5m0 17L12 18l-3 2.5M3 10.4 6.8 9l-.7-3.84M21 13.6 17.2 15l.7 3.84M3 13.6 6.8 15l-.7 3.84M21 10.4 17.2 9l.7-3.84"/>
+    </symbol>
+  </svg>
+
+  <a class="skip" href="#complete">Skip to the full video</a>
+  <div class="winter" aria-hidden="true"></div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <main>
+    <section class="opening" aria-labelledby="heading" id="catalog">
+      <div class="campus" aria-hidden="true"></div>
+      <svg id="lights" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+      <header class="masthead">
+        <h1 id="heading">
+          <button id="title" type="button" title="Please keep your voice down">
+            <img width="2172" height="724" src="assets/lettering.webp" fetchpriority="high" alt="Deck the Stacks" draggable="false">
+          </button>
+        </h1>
+        <p class="year"><span>The Law Library’s 2026 Year in Review</span></p>
+        <p class="invitation" id="invitation">
+          <svg class="icon" aria-hidden="true"><use href="#note"/></svg>
+          Open any drawer to play a verse
+          <svg class="icon" aria-hidden="true"><use href="#note"/></svg>
+        </p>
+      </header>
+
+      <div class="catalog" role="group" aria-label="Holiday card catalog" aria-describedby="invitation">
+        <div class="cabinet" aria-hidden="true">
+          <div class="case-top"></div>
+          <div class="case-base"></div>
+        </div>
+        <div id="grid"></div>
+      </div>
+      <noscript><p>Turn on JavaScript to open the drawers, or play the complete video below.</p></noscript>
+
+      <div class="after-catalog">
+        <div class="progress">
+          <span id="stars" aria-hidden="true"></span>
+          <p id="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+        <p id="aside">Real advent calendars make you wait. This one trusts you.</p>
+        <button class="waived" id="waived" type="button" title="Celebrate again" hidden>Your fines are waived</button>
+        <a class="ribbon" href="#complete" id="whole">
+          <svg class="icon" aria-hidden="true"><use href="#play"/></svg>
+          Play the full video
+        </a>
+      </div>
+    </section>
+
+    <section class="complete" aria-labelledby="edition" id="complete">
+      <h2 id="edition">The complete edition</h2>
+      <p class="sub">All eight verses to the tune of <i>Deck the Halls</i>, with the big “one more time” ending.</p>
+      <div class="feature">
+        <div class="film">
+          <video id="fullv" controls playsinline preload="none" width="1280" height="720"
+                 src="clips/full.mp4" poster="clips/poster0.jpg" aria-label="Deck the Stacks, the complete sing-along video"></video>
+          <button class="poster-play" id="playall" type="button" aria-label="Play the whole thing" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#play"/></svg>
+          </button>
+          <div class="media-error" hidden>Video unavailable. <a href="clips/full.mp4">Open the full video directly</a></div>
+        </div>
+        <article class="record paper">
+          <div class="record-line">
+            <svg class="icon" aria-hidden="true"><use href="#book"/></svg>
+            <span>HOL 25 .D43 2026</span>
+            <span class="punch" aria-hidden="true"></span>
+          </div>
+          <h3>Deck the Stacks</h3>
+          <p>1 video (3 min.) · sound, col.<br>Lyrics, song and video by Justin.</p>
+          <p class="due-back">Due back: <strong>never</strong></p>
+          <button id="shep" type="button" class="ink-button">
+            <svg class="icon" aria-hidden="true"><use href="#stamp"/></svg>
+            Shepardize this video
+          </button>
+          <div class="verdict" role="status">
+            <button type="button" id="stampL" class="law" title="Shepardize again" hidden>
+              STILL GOOD LAW
+              <small>✓ DEC 2026</small>
+            </button>
+          </div>
+        </article>
+      </div>
+      <p class="sing">Singing along is encouraged. Volume is your call.</p>
+    </section>
+  </main>
+
+  <footer>
+    <img src="assets/books.webp" alt="" class="books" loading="lazy">
+    <h2>Happy holidays from the stacks.</h2>
+    <p>To everyone who worked here this year, thank you.</p>
+    <p class="colophon">Lyrics, song and video by Justin.<br>Every fact behind these drawers is made up and certified by no one.</p>
+    <div class="footer-controls">
+      <a href="#catalog"><svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg>Back to the drawers</a>
+      <button id="weather" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#snowflake"/></svg><span>Pause snowfall</span>
+      </button>
+    </div>
+  </footer>
+
+  <dialog id="ov" aria-labelledby="ptitle" aria-describedby="position">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="position" id="position"></span>
+        <span class="waived" id="reward" role="status" hidden>Your fines are waived</span>
+        <button class="close" type="button" id="close" aria-label="Close the drawer" autofocus>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+        </button>
+      </div>
+      <div class="panel-main">
+        <div class="film">
+          <video id="clip" controls playsinline preload="none" width="1280" height="720"></video>
+          <div class="media-error" hidden>Video unavailable. <a id="clip-link">Open the clip directly</a></div>
+        </div>
+        <article class="index-card paper">
+          <div class="card-title">
+            <h2 id="ptitle" aria-live="polite"></h2>
+            <span class="due" id="pdue"></span>
+          </div>
+          <p class="lyrics" id="plyr"></p>
+          <div class="fact">
+            <h3>Official statistics <span>(entirely made up)</span></h3>
+            <p id="pfact"></p>
+          </div>
+          <button class="ink-button bell" id="bell" type="button" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h20M4 17a8 8 0 0 1 16 0H4ZM12 9V6m-2 0h4M3 8 1 6m20 2 2-2"/></svg>
+            <span aria-live="polite">Ring the mailroom bell</span>
+          </button>
+        </article>
+      </div>
+      <nav class="panel-footer" aria-label="Browse the drawers">
+        <button type="button" id="prev">
+          <svg class="icon back" aria-hidden="true"><use href="#arrow"/></svg>
+          <span>Previous<span class="wide"> drawer</span></span>
+        </button>
+        <span class="mini-stars" id="mini-stars" aria-hidden="true"></span>
+        <button type="button" id="next">
+          <span>Next<span class="wide"> drawer</span></span>
+          <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        </button>
+      </nav>
+    </div>
+  </dialog>
+
+  <div class="shh" id="shh" role="status"></div>
+  <canvas id="confetti" aria-hidden="true" hidden></canvas>
+</body>
+</html>
