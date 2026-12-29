@@ -77,6 +77,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     await mkdir(path.dirname(gavelAlias), { recursive: true });
     await copyFile(path.join(dist, 'Pages/For Fun/Law-Library-Explorer/Gavel/index.html'), gavelAlias);
   }
+  const ctfAlias = path.join(dist, 'Pages/For Fun/Law-library-explorer/CTF/index.html');
+  if (!existsSync(ctfAlias)) {
+    await mkdir(path.dirname(ctfAlias), { recursive: true });
+    await copyFile(path.join(dist, 'Pages/For Fun/Law-Library-Explorer/CTF/index.html'), ctfAlias);
+  }
   // Keep /v2/ working from the same entry point as the primary homepage.
   await mkdir(path.join(dist, 'v2'), { recursive: true });
   await copyFile(path.join(dist, 'index.html'), path.join(dist, 'v2/index.html'));
