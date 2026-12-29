@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { cp, mkdir, copyFile, access, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,6 +69,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         return !excluded.has(name) && !/\.(?:bak(?:\.html)?|sql|md|mjs)$/i.test(name);
       }
     });
+  }
+  // Publish the requested Gavel URL without case-only directory pairs in the checkout.
+  // On case-insensitive filesystems the Explorer copy already serves both spellings.
+  const gavelAlias = path.join(dist, 'Pages/For fun/law-library-explorer/Gavel/index.html');
+  if (!existsSync(gavelAlias)) {
+    await mkdir(path.dirname(gavelAlias), { recursive: true });
+    await copyFile(path.join(dist, 'Pages/For Fun/Law-Library-Explorer/Gavel/index.html'), gavelAlias);
   }
   // Keep /v2/ working from the same entry point as the primary homepage.
   await mkdir(path.join(dist, 'v2'), { recursive: true });
