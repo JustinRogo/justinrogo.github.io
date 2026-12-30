@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161a21">
+<meta name="description" content="A lightweight, browser-based Bluetooth remote for compatible Roci-BLEDOM RGB LED strips.">
+<title>LED Controller · Justin Rogo</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#161a21;color:#f2f5f7;--panel:#21262f;--line:#3c4551;--muted:#b6c0ca;--accent:#b5ead6;--ink:#101f19;--color:#ff884d;--swatch:#ff884d}
+*{box-sizing:border-box}body{margin:0}main{width:min(100%,640px);margin:auto;padding:24px 20px max(28px,env(safe-area-inset-bottom))}header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}.title{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:12px;background:#242c36;display:grid;place-items:center}.mark svg{width:25px;height:25px}h1{font-size:1.65rem;line-height:1.18;letter-spacing:-.035em;margin:0;font-weight:740}header p{margin:4px 0 0;font-size:.87rem;color:var(--muted)}a{color:var(--accent);text-underline-offset:3px}.home{white-space:nowrap;font-size:.85rem;padding:7px 0}button,input,select{font:inherit}button{cursor:pointer;min-height:48px;border:1px solid #45515f;background:#2b3441;color:#f3f7f8;border-radius:12px;padding:11px 15px;font-weight:650;transition:background .15s,border-color .15s;touch-action:manipulation}button:hover:not(:disabled){background:#394658}button:active:not(:disabled){transform:translateY(1px)}button:disabled{opacity:.4;cursor:default;transform:none}.primary{color:var(--ink);background:var(--accent);border-color:var(--accent)}.primary:hover:not(:disabled){background:#d3f8e8}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #d5f9e8;outline-offset:3px}.section{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:18px;margin-bottom:14px}.connection{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.connection-copy{flex:1;min-width:120px}.connection-label{display:flex;align-items:center;gap:8px;font-size:1rem;font-weight:700}.dot{width:9px;height:9px;border-radius:50%;background:#8996a5}.dot.connected{background:#80dba9}.connection-copy small{display:block;margin-top:5px;color:var(--muted);font-size:.82rem}.connection button{flex:none}.status{font-size:.88rem;margin:12px 0 0;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}.status:empty{display:none}.status[data-error="true"]{color:#ffbcb8}
+h2{font-size:1.12rem;font-weight:690;letter-spacing:-.02em;margin:0 0 12px}.control-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.control-top h2{margin:0}.power{display:flex;gap:6px}.power button{min-height:44px;padding:7px 12px}.power button[aria-pressed="true"]{background:#365747;border-color:#85caa4;color:#e3f9ea}.preview{height:112px;border-radius:13px;background:var(--swatch);position:relative;display:flex;align-items:flex-end;justify-content:space-between;padding:12px;overflow:hidden;border:1px solid #ffffff21}.preview span{background:#141920e8;color:#f5f7f9;border-radius:8px;padding:7px 9px;font-size:.8rem;font-weight:650;font-variant-numeric:tabular-nums}.preview .preview-caption{font-weight:500}.picker-row{display:grid;grid-template-columns:52px 1fr auto; gap:10px;align-items:center;margin-top:13px}.picker-row label{font-weight:600;font-size:.95rem}.picker-row input[type=color]{width:52px;height:48px;padding:4px;background:#2b3441;border:1px solid #45515f;border-radius:12px;cursor:pointer}.picker-row input::-webkit-color-swatch{border:0;border-radius:7px}.picker-row input::-moz-color-swatch{border:0;border-radius:7px}.picker-row button{padding-inline:17px}.slider-label{display:flex;justify-content:space-between;margin-top:21px;font-size:.95rem;font-weight:650}.slider-label output{color:var(--accent);font-variant-numeric:tabular-nums}input[type=range]{width:100%;height:34px;margin:4px 0;accent-color:var(--accent);cursor:pointer}.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:.79rem}.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.swatch{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:66px;padding:7px 3px;font-size:.77rem;border:1px solid #46505c;background:#252e39;line-height:1.2}.swatch i{display:block;width:27px;height:27px;background:var(--c);border-radius:9px;border:1px solid #ffffff55}.swatch[aria-pressed=true]{border-color:var(--accent);background:#34483f}.preset-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 10px}.preset-head h2{margin:0}.preset-head button{font-size:.85rem;min-height:42px;padding:8px 11px}.presets{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.preset{display:flex;align-items:stretch;gap:4px}.preset button:first-child{flex:1;min-width:0;text-align:left;display:flex;align-items:center;gap:8px;font-size:.8rem;padding:8px}.preset button:first-child i{width:22px;height:22px;border-radius:6px;background:var(--c);flex:none}.preset button:last-child{padding:8px;min-width:38px;font-size:1rem}.empty{color:var(--muted);font-size:.86rem;line-height:1.45;margin:8px 0 0}.help{font-size:.88rem;line-height:1.5;color:var(--muted)}.help summary{cursor:pointer;color:#e8edf2;font-weight:650;min-height:36px;padding-top:6px}.help label{display:block;margin:14px 0 5px}.help select{width:100%;min-height:44px;color:#eef4f8;background:#2b3441;border:1px solid #45515f;border-radius:10px;padding:8px}.help pre{max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#171d25;color:#ced8e1;padding:12px;border-radius:9px;font-size:.75rem}.help button{width:100%;font-size:.88rem}.help p{margin:7px 0 10px}.note{color:var(--muted);line-height:1.55;font-size:.82rem;margin:6px 0 0}.sr-only{position:absolute;clip:rect(0,0,0,0);height:1px;width:1px;overflow:hidden}
+@media(max-width:360px){main{padding:16px 12px 28px}.section{padding:14px}.home{font-size:.77rem}.mark{display:none}.swatches{gap:6px}.swatch{font-size:.72rem}.picker-row{grid-template-columns:48px 1fr auto;gap:6px}.picker-row button{padding:10px}.power button{padding:7px 9px}}@media(min-width:700px){main{padding-top:40px}.preview{height:146px}.swatches{grid-template-columns:repeat(8,1fr)}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="title"><div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 9h22v14H5z" stroke="#dbe3eb" stroke-width="1.8" stroke-linejoin="round"/><rect x="9" y="13" width="4.5" height="6" rx="1.3" fill="#ff776e"/><rect x="14.5" y="13" width="4.5" height="6" rx="1.3" fill="#a4e1b6"/><rect x="20" y="13" width="4.5" height="6" rx="1.3" fill="#8ab9ff"/></svg></div><div><h1>LED Controller</h1><p>Bluetooth RGB strip remote</p></div></div><a class="home" href="../../../index.html">Justin’s site</a></header>
+<section class="section" aria-label="Bluetooth connection">
+<div class="connection"><div class="connection-copy"><div class="connection-label"><span class="dot" id="dot"></span><span id="connection-state">Not connected</span></div><small id="device-name">Roci-BLEDOM compatible</small></div><button id="connect" class="primary">Connect</button><button id="disconnect" hidden>Disconnect</button></div>
+<p id="status" class="status" role="status">Turn on your strip and close other LED control apps before connecting.</p>
+</section>
+<section class="section" aria-labelledby="control-title">
+<div class="control-top"><h2 id="control-title">Your light</h2><div class="power" aria-label="Light power"><button id="on" aria-pressed="false" disabled>On</button><button id="off" aria-pressed="false" disabled>Off</button></div></div>
+<div class="preview" id="preview"><span id="hex-label">#FF884D</span><span id="preview-caption" class="preview-caption">Selected color</span></div>
+<div class="picker-row"><input id="color" type="color" value="#ff884d" aria-labelledby="color-label"><label id="color-label" for="color">Custom color</label><button class="primary" id="apply" disabled>Apply</button></div>
+<div class="slider-label"><label for="bright">Brightness</label><output id="pct" for="bright">100%</output></div>
+<input id="bright" type="range" min="1" max="100" value="100"><div class="ends"><span>Dim</span><span>Bright</span></div>
+<p class="note">Tap Apply after changing color or brightness. Off sends black; On restores your last color.</p>
+</section>
+<section class="section" aria-labelledby="quick-title"><h2 id="quick-title">Quick colors</h2>
+<div class="swatches">
+<button class="swatch" data-color="#ff0000" style="--c:#ff0000" aria-pressed="false"><i aria-hidden="true"></i>Red</button>
+<button class="swatch" data-color="#00ff00" style="--c:#00ff00" aria-pressed="false"><i aria-hidden="true"></i>Green</button>
+<button class="swatch" data-color="#0000ff" style="--c:#0000ff" aria-pressed="false"><i aria-hidden="true"></i>Blue</button>
+<button class="swatch" data-color="#ffffff" style="--c:#ffffff" aria-pressed="false"><i aria-hidden="true"></i>White</button>
+<button class="swatch" data-color="#ffac52" style="--c:#ffac52" aria-pressed="false"><i aria-hidden="true"></i>Warm</button>
+<button class="swatch" data-color="#ff00b4" style="--c:#ff00b4" aria-pressed="false"><i aria-hidden="true"></i>Pink</button>
+<button class="swatch" data-color="#7e49ff" style="--c:#7e49ff" aria-pressed="false"><i aria-hidden="true"></i>Purple</button>
+<button class="swatch" data-color="#00d8ff" style="--c:#00d8ff" aria-pressed="false"><i aria-hidden="true"></i>Cyan</button>
+</div>
+<div class="preset-head"><h2>Saved presets</h2><button id="save">Save current</button></div><div id="presets" class="presets"></div><p id="preset-note" class="empty" role="status">Save a favorite color and brightness here.</p>
+</section>
+<details class="section help"><summary>Help &amp; diagnostics</summary>
+<p>Use Chrome on Android or a Chromium browser with Bluetooth support. This tool was tested with Roci-BLEDOM and the modern BLEDOM RGB format. Other controllers may not respond.</p>
+<p>Only choose your own strip. Bluetooth communication and saved presets stay in your browser. The app sends no device information to a server.</p>
+<label for="profile">Command format</label><select id="profile"><option value="modern">A · Modern BLEDOM (tested)</option><option value="legacy">B · Classic BLEDOM</option><option value="length">C · Length variation</option><option value="flag">D · Color flag variation</option></select>
+<label for="mode">Bluetooth write method</label><select id="mode"><option value="auto">Automatic</option><option value="response">With response</option><option value="noresponse">Without response</option></select>
+<pre id="log" role="log">Waiting for connection.</pre><button id="copy">Copy diagnostic log</button><p id="copy-status" role="status"></p>
+<p>Protocol references: <a href="https://github.com/Rxflex/LotusLantern/blob/main/docs/PROTOCOL.md" target="_blank" rel="noopener">Lotus Lantern</a> and <a href="https://github.com/FreekBes/bledom_controller/blob/main/bt.js" target="_blank" rel="noopener">classic BLEDOM</a>. Off means RGB black, not electrical power removal.</p>
+</details>
+<p class="note">Local Bluetooth control · No account · No extra hardware</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), uuid=n=>'0000'+n+'-0000-1000-8000-00805f9b34fb';
+const serviceId=uuid('fff0'), characteristicId=uuid('fff3');
+const storageKey='jr-led-controller-v1', supports=Boolean(navigator.bluetooth);
+let device=null,characteristic=null,busy=false,connected=false,power=null,serial=0;
+const validColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
+const validBrightness=b=>Number.isInteger(b)&&b>=1&&b<=100;
+let last={color:'#ff884d',brightness:100}, favorites=[];
+try{const s=JSON.parse(localStorage.getItem(storageKey)||'null');if(s&&validColor(s.last?.color)&&s.last.color.toLowerCase()!=='#000000'&&validBrightness(s.last.brightness))last=s.last;if(Array.isArray(s?.favorites))favorites=s.favorites.filter(x=>validColor(x?.color)&&validBrightness(x.brightness)).slice(0,8)}catch{}
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify({last,favorites}))}catch{}}
+function message(text,error=false){$('status').textContent=text;$('status').dataset.error=String(error)}
+function log(text){const e=$('log');if(e.textContent==='Waiting for connection.')e.textContent='';e.textContent=(e.textContent+new Date().toLocaleTimeString()+'  '+text+'\n').split('\n').slice(-80).join('\n');e.scrollTop=e.scrollHeight}
+function frame(profile,r,g,b){return Uint8Array.of(0x7e,['modern','length'].includes(profile)?7:0,5,3,r,g,b,['modern','flag'].includes(profile)?16:0,0xef)}
+function rgb(color,brightness){return [1,3,5].map(i=>Math.round(parseInt(color.slice(i,i+2),16)*brightness/100))}
+const hex=x=>'#'+x.map(n=>n.toString(16).padStart(2,'0')).join('');
+const bytes=x=>Array.from(x,n=>n.toString(16).padStart(2,'0').toUpperCase()).join(' ');
+function selected(){return {color:$('color').value.toLowerCase(),brightness:Number($('bright').value)}}
+function preview(){const s=selected();$('preview').style.setProperty('--swatch',hex(rgb(s.color,s.brightness)));$('hex-label').textContent=s.color.toUpperCase();$('pct').textContent=s.brightness+'%';for(const el of document.querySelectorAll('[data-color]'))el.setAttribute('aria-pressed',String(el.dataset.color===s.color))}
+function selectColor(s){$('color').value=s.color;$('bright').value=String(s.brightness);preview()}
+function render(){ $('connect').hidden=connected;$('connect').disabled=busy||!supports;$('disconnect').hidden=!connected;$('disconnect').disabled=busy;$('connection-state').textContent=connected?'Connected':busy?'Connecting…':'Not connected';$('device-name').textContent=connected?(device?.name||'Selected light'):'Roci-BLEDOM compatible';$('dot').classList.toggle('connected',connected);for(const id of ['apply','on','off'])$(id).disabled=busy||!connected;for(const e of document.querySelectorAll('[data-color], [data-preset]'))e.disabled=busy;for(const id of ['on','off'])$(id).setAttribute('aria-pressed',String(power===(id==='on')));$('preview-caption').textContent=power===false?'Last sent: off':'Selected color';}
+function clear(){characteristic=null;connected=false;busy=false;power=null;render()}
+async function connect(){
+if(busy||connected||!supports)return;
+busy=true;render();message('Choose your Roci-BLEDOM strip…');const epoch=++serial;
+try{const d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Roci-BLEDOM'}],optionalServices:[serviceId]});if(epoch!==serial)return;device=d;log('Selected '+d.name);d.addEventListener('gattserverdisconnected',()=>{if(device===d){++serial;clear();message('Disconnected. Tap Connect to reconnect.');log('Disconnected')}},{once:true});const server=await d.gatt.connect();const service=await server.getPrimaryService(serviceId);const chars=await service.getCharacteristics();for(const c of chars)log('Characteristic '+c.uuid+' · write '+c.properties.write+' · without response '+c.properties.writeWithoutResponse);const ch=await service.getCharacteristic(characteristicId);if(!ch.properties.write&&!ch.properties.writeWithoutResponse)throw Error('FFF3 is not writable');if(epoch!==serial)return;characteristic=ch;connected=true;message('Connected. Choose a color or set brightness.');log('Connected to FFF0 / FFF3');
+}catch(e){if(device?.gatt?.connected)device.gatt.disconnect();clear();message(e.name==='NotFoundError'?'No strip selected. Tap Connect to try again.':'Could not connect: '+e.message+' Close other controller apps and try again.',e.name!=='NotFoundError');log('Connection: '+e.message)}
+finally{busy=false;render()}}
+$('connect').onclick=connect;
+$('disconnect').onclick=()=>{++serial;const d=device;device=null;if(d?.gatt?.connected)d.gatt.disconnect();clear();message('Disconnected.');};
+async function send(value,label){
+if(!connected||busy||!characteristic)return false;
+const serialAtSend=serial,ch=characteristic;busy=true;render();
+try{let mode=$('mode').value;if(mode==='auto')mode=ch.properties.writeWithoutResponse?'noresponse':'response';
+if(mode==='response'){if(!ch.properties.write)throw Error('With-response write not supported');await ch.writeValueWithResponse(value)}else{if(!ch.properties.writeWithoutResponse)throw Error('Without-response write not supported');await ch.writeValueWithoutResponse(value)}
+if(serialAtSend!==serial)return false;log(label+' · '+mode+' · '+bytes(value)+' · accepted');message('Sent '+label+'.');return true
+}catch(e){log('Write failed: '+e.message);message('Command failed: '+e.message+'. Reconnect or try the alternate write method in Diagnostics.',true);return false}
+finally{await new Promise(r=>setTimeout(r,250));if(serialAtSend===serial){busy=false;render()}}}
+async function apply(){if(!connected){message('Color selected. Connect to send it to your strip.');return false}const s=selected(),values=rgb(s.color,s.brightness);if(await send(frame($('profile').value,...values),s.color.toUpperCase()+' at '+s.brightness+'%')){if(s.color!=='#000000'){last=s;persist()}power=values.some(x=>x!==0);render();return true}return false}
+$('apply').onclick=apply;
+$('on').onclick=()=>{selectColor(last);return apply()};
+$('off').onclick=async()=>{if(await send(frame($('profile').value,0,0,0),'off (RGB black)')){power=false;render()}};
+$('color').oninput=preview;$('bright').oninput=preview;
+for(const b of document.querySelectorAll('[data-color]'))b.onclick=()=>{selectColor({color:b.dataset.color,brightness:selected().brightness});return apply()};
+function showPresets(){const holder=$('presets');holder.replaceChildren();for(const [i,p] of favorites.entries()){const item=document.createElement('div');item.className='preset';const load=document.createElement('button');load.dataset.preset='true';load.setAttribute('aria-label','Apply '+p.color+' at '+p.brightness+' percent');const dot=document.createElement('i');dot.setAttribute('aria-hidden','true');dot.style.setProperty('--c',p.color);const label=document.createElement('span');label.textContent=p.color.toUpperCase()+' · '+p.brightness+'%';load.append(dot,label);load.onclick=()=>{selectColor(p);return apply()};const remove=document.createElement('button');remove.textContent='×';remove.setAttribute('aria-label','Remove preset '+p.color+' at '+p.brightness+' percent');remove.onclick=()=>{favorites.splice(i,1);persist();showPresets();$('preset-note').textContent='Preset removed.'};item.append(load,remove);holder.append(item)}$('preset-note').textContent=favorites.length?favorites.length+' of 8 saved on this browser.':'Save a favorite color and brightness here.';render()}
+$('save').onclick=()=>{const s=selected();if(favorites.some(p=>p.color===s.color&&p.brightness===s.brightness)){$('preset-note').textContent='This preset is already saved.';return}if(favorites.length>=8){$('preset-note').textContent='Remove a preset to save another.';return}favorites.push(s);persist();showPresets();$('preset-note').textContent='Preset saved.'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('log').textContent);$('copy-status').textContent='Diagnostic log copied.'}catch{$('copy-status').textContent='Select and copy the log manually.'}};
+selectColor(last);showPresets();if(!supports)message('Web Bluetooth is unavailable here. Open this page in Android Chrome or a compatible Chromium browser.',true);
+</script>
+</body>
+</html>
