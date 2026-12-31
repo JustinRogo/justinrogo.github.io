@@ -134,15 +134,15 @@ for (const [width, height, colorScheme] of [[390, 844, "light"], [1164, 1261, "d
 test("library shortcuts and selected projects follow the introduction in keyboard order", async ({ page }) => {
   const actions = [
     ["Search the statutes", "https://uconn-law-library.github.io/CGS/#/"],
-    ["Explore the floor plans", "../Pages/Work/Library/Floor-Plans/index.html"],
-    ["Make a pattern", "../Pages/For%20Fun/Wave-Function-Collapse/index.html"],
+    ["Play Long Overdue", "../Pages/For%20Fun/Law-Library-Explorer/Portal/index.html"],
+    ["Start the walkthrough", "../Pages/For%20Fun/Law-Library-Explorer/index.html"],
   ];
   for (const [width, height, colorScheme] of [[390, 844, "light"], [1440, 960, "dark"]]) {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.goto("/#/home");
     const region = page.getByRole("region", { name: "Selected Projects" });
-    await expect(region.getByRole("link")).toHaveCount(actions.length + 1);
+    await expect(region.getByRole("link")).toHaveCount(actions.length + 2);
     await page.getByRole("link", { name: "View my CliftonStrengths" }).focus();
     for (const panel of ["catalog", "booking", "request"]) {
       await page.keyboard.press("Tab");

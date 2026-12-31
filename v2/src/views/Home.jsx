@@ -266,6 +266,9 @@ export default function Home({ projects, portrait, effects, theme, fine }) {
             <SelectedProjects pages={pages} effects={effects} theme={theme} fine={fine} />
           )}
         </LoadState>
+        <a className="text-link library-games-link" href="#/projects?q=Law+Library+Games">
+          Browse all law library games <Icon name="arrow" size={17} />
+        </a>
       </section>
       <div className="home-updates">
         <AssembleReveal id="my-day">

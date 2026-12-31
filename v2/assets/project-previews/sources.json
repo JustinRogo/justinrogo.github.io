@@ -115,5 +115,41 @@
     "image": "personal-daily-activity-index.jpg",
     "url": "http://127.0.0.1:4497/Pages/Personal/Daily-Activity/index.html",
     "captured": "2026-11-18T14:17:15.249Z"
+  },
+  {
+    "path": "Pages/For Fun/Law-Library-Explorer/index.html",
+    "image": "for-fun-law-library-explorer-index.jpg",
+    "url": "https://justinrogo.github.io/Pages/For%20Fun/Law-Library-Explorer/index.html",
+    "captured": "2026-12-31T12:11:36.554Z"
+  },
+  {
+    "path": "Pages/For Fun/Law-Library-Explorer/Portal/index.html",
+    "image": "for-fun-law-library-explorer-portal-index.jpg",
+    "url": "https://justinrogo.github.io/Pages/For%20Fun/Law-Library-Explorer/Portal/index.html",
+    "captured": "2026-12-31T12:07:19.768Z"
+  },
+  {
+    "path": "Pages/For Fun/Law-Library-Explorer/Golf/index.html",
+    "image": "for-fun-law-library-explorer-golf-index.jpg",
+    "url": "https://justinrogo.github.io/Pages/For%20Fun/Law-Library-Explorer/Golf/index.html",
+    "captured": "2026-12-31T12:13:19.574Z"
+  },
+  {
+    "path": "Pages/For Fun/Law-Library-Explorer/Gavel/index.html",
+    "image": "for-fun-law-library-explorer-gavel-index.jpg",
+    "url": "https://justinrogo.github.io/Pages/For%20Fun/Law-Library-Explorer/Gavel/index.html",
+    "captured": "2026-12-31T12:14:22.057Z"
+  },
+  {
+    "path": "Pages/For Fun/Law-Library-Explorer/CTF/index.html",
+    "image": "for-fun-law-library-explorer-ctf-index.jpg",
+    "url": "https://justinrogo.github.io/Pages/For%20Fun/Law-Library-Explorer/CTF/index.html",
+    "captured": "2026-12-31T12:16:33.440Z"
+  },
+  {
+    "path": "Pages/For Fun/Law-Library-Explorer/Holiday/index.html",
+    "image": "for-fun-law-library-explorer-holiday-index.jpg",
+    "url": "https://justinrogo.github.io/Pages/For%20Fun/Law-Library-Explorer/Holiday/index.html",
+    "captured": "2026-12-31T12:15:33.453Z"
   }
 ]

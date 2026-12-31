@@ -118,14 +118,14 @@ export const selectedProjects = [
     action: "Search the statutes",
   },
   {
-    path: "Pages/Work/Library/Floor-Plans/index.html",
-    description: "Locate a room, a staircase, or a row of shelves on any of the library’s five floors.",
-    action: "Explore the floor plans",
+    path: "Pages/For Fun/Law-Library-Explorer/Portal/index.html",
+    description: "Your book is 14,976 days late. Can you puzzle your way back through the abandoned library?",
+    action: "Play Long Overdue",
   },
   {
-    path: "Pages/For Fun/Wave-Function-Collapse/index.html",
-    description: "Turn a small drawing into a larger pattern without placing every tile by hand.",
-    action: "Make a pattern",
+    path: "Pages/For Fun/Law-Library-Explorer/index.html",
+    description: "Explore all five floors of UConn’s Meskill Law Library in 3D, from the lobby to the stacks.",
+    action: "Start the walkthrough",
   },
 ];
 // V2 display names. data/pages.json is shared with V1 and stays unchanged.

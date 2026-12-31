@@ -16,6 +16,42 @@
       "href": "https://justinrogo.vercel.app/updates"
     },
     {
+      "path": "Pages/For Fun/Law-Library-Explorer/index.html",
+      "title": "Law Library Walkthrough",
+      "category": "3D Tour",
+      "description": "Walk all five floors of UConn’s Meskill Law Library in 3D. Find a study room or ride the elevator."
+    },
+    {
+      "path": "Pages/For Fun/Law-Library-Explorer/Portal/index.html",
+      "title": "Long Overdue",
+      "category": "Law Library Games",
+      "description": "Use portals to solve puzzles and return a book to the abandoned law library, 14,976 days late."
+    },
+    {
+      "path": "Pages/For Fun/Law-Library-Explorer/Golf/index.html",
+      "title": "Fore in the Stacks",
+      "category": "Law Library Games",
+      "description": "Putt your way through the law library or send a golf ball into orbit on Cosmic Court."
+    },
+    {
+      "path": "Pages/For Fun/Law-Library-Explorer/Gavel/index.html",
+      "title": "Golden Gavel",
+      "category": "Law Library Games",
+      "description": "Grab the gavel and hold on for 60 seconds. Play against Jonathan or other Huskies in the law library."
+    },
+    {
+      "path": "Pages/For Fun/Law-Library-Explorer/CTF/index.html",
+      "title": "Snowball Capture",
+      "category": "Law Library Games",
+      "description": "Dodge snowballs and bring the flag back to base between the law library and Middle Path."
+    },
+    {
+      "path": "Pages/For Fun/Law-Library-Explorer/Holiday/index.html",
+      "title": "Holiday Adventure",
+      "category": "Law Library Games",
+      "description": "Track down your missing UConn ID and investigate holiday mischief in the law library."
+    },
+    {
       "path": "Pages/For Fun/Spider/index.html",
       "title": "Web Crawler",
       "category": "Generative Experiment",

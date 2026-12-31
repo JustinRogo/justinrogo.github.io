@@ -100,7 +100,7 @@ test("every new-tab link says so to assistive technology", async ({ page }) => {
 test("project names match everywhere and featured screenshots leave naming to the title", async ({ page }) => {
   await page.goto("/?intro=0#/home");
   const featured = page.getByRole("region", { name: "Selected Projects" });
-  const selections = ["CT General Statutes Explorer", "Law Library Floor Plans", "Wave Function Collapse"];
+  const selections = ["CT General Statutes Explorer", "Long Overdue", "Law Library Walkthrough"];
   await expect(featured.getByRole("heading", { level: 3 })).toHaveCount(selections.length);
   for (const name of selections) {
     await expect(featured.getByRole("heading", { name, exact: true })).toBeVisible();
@@ -327,4 +327,14 @@ test("the sidebar starts folded and doesn't repeat the name on Home", async ({ p
   await expect(identity).toBeVisible();
   await expect(identity).toContainText("Justin Rogowski");
   expect((await nav.boundingBox()).y).toBe(onHome.y);
+});
+
+test("the home games link lists the five playable library games", async ({ page }) => {
+  await page.goto("/?intro=0#/home");
+  await page.getByRole("link", { name: "Browse all law library games" }).click();
+  const cards = page.locator(".project-card");
+  await expect(cards).toHaveCount(5);
+  for (const title of ["Long Overdue", "Fore in the Stacks", "Golden Gavel", "Snowball Capture", "Holiday Adventure"]) {
+    await expect(cards.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  }
 });

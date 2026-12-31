@@ -82,6 +82,7 @@
 }
 
 /* One lead project and two shorter entries, sized to the resizable workspace. */
+.home-projects > .library-games-link { margin-top: 1rem; }
 .home-projects > .section-title {
   margin: 30px 0 16px;
 }
